@@ -1,0 +1,126 @@
+<div class="layout">
+  <section class="controls" aria-labelledby="controls-title">
+    <h1 id="controls-title">Dove fai il pieno?</h1>
+
+    @switch (location.state().status) {
+      @case ('located') {
+        <div class="place">
+          <span class="dot" aria-hidden="true"></span>
+          <p class="place-label">{{ $any(location.state()).label }}</p>
+          <button pnButton variant="ghost" size="sm" type="button" (click)="location.reset()">Cambia</button>
+        </div>
+      }
+      @default {
+        <p class="lead">Ti mostriamo i distributori più economici intorno a te, con i prezzi ufficiali di stamattina.</p>
+        <button pnButton type="button" size="lg" block [loading]="location.state().status === 'locating'" (click)="location.locate()">
+          {{ location.state().status === 'locating' ? 'Cerco la tua posizione' : 'Usa la mia posizione' }}
+        </button>
+        @if (location.state().status === 'denied') {
+          <p class="notice" role="status">Il permesso di posizione è disattivato. Puoi attivarlo nelle impostazioni del browser oppure cercare un comune qui sotto.</p>
+        }
+        @if (location.state().status === 'unavailable') {
+          <p class="notice" role="status">Non riusciamo a rilevare la posizione in questo momento. Cerca un comune qui sotto.</p>
+        }
+        <form class="city" (submit)="searchCity($event)" novalidate>
+          <label for="city">Oppure cerca un comune</label>
+          <div class="city-row">
+            <input
+              id="city"
+              type="search"
+              list="cities"
+              autocomplete="off"
+              enterkeyhint="search"
+              [value]="cityQuery()"
+              (input)="cityQuery.set($any($event.target).value)"
+              [attr.aria-invalid]="cityError() ? true : null"
+              [attr.aria-describedby]="cityError() ? 'city-error' : null"
+            />
+            <button pnButton variant="secondary" type="submit" [disabled]="!store.dataset.hasValue()">Cerca</button>
+          </div>
+          <datalist id="cities">
+            @for (city of store.cities(); track city) {
+              <option [value]="city"></option>
+            }
+          </datalist>
+          @if (cityError()) {
+            <p id="city-error" class="field-error">{{ cityError() }}</p>
+          }
+        </form>
+      }
+    }
+
+    <pn-segmented-control legend="Carburante" [options]="fuels" [(value)]="fuel" />
+    @if (showServiceChoice()) {
+      <pn-segmented-control legend="Modalità di servizio" [options]="services" [(value)]="service" />
+    }
+  </section>
+
+  <section class="results" aria-labelledby="results-title" aria-live="polite">
+    @if (store.dataset.isLoading()) {
+      <div class="skeleton" aria-hidden="true">
+        <div></div><div></div><div></div>
+      </div>
+      <p class="visually-hidden">Carichiamo i prezzi di oggi.</p>
+    } @else if (store.dataset.error()) {
+      <div class="state">
+        <h2 id="results-title">I prezzi non si sono caricati</h2>
+        <p>Controlla la connessione e riprova.</p>
+        <button pnButton variant="secondary" type="button" (click)="store.dataset.reload()">Riprova</button>
+      </div>
+    } @else if (location.state().status !== 'located') {
+      <div class="state state--quiet">
+        <h2 id="results-title">Scegli dove cercare</h2>
+        <p>Usa la tua posizione o cerca un comune per vedere i distributori nella zona.</p>
+      </div>
+    } @else if (best(); as top) {
+      <header class="results-head">
+        <h2 id="results-title">{{ results().length }} {{ results().length === 1 ? 'distributore' : 'distributori' }} entro {{ radiusKm() }} km</h2>
+        <p class="muted">{{ summary() }}</p>
+      </header>
+
+      <article class="best" aria-labelledby="best-name">
+        <div class="best-info">
+          <h3 id="best-name">{{ brand(top.station.brand) }}, {{ place(top.station.address, top.station.city) }}</h3>
+          <p class="muted">{{ distance(top.distanceKm) }}{{ top.station.highway ? ', in autostrada' : '' }}</p>
+          <p class="best-flag">Il più economico in zona</p>
+          <a class="directions" [href]="directions(top.station.lat, top.station.lon)" target="_blank" rel="noopener noreferrer">Indicazioni stradali</a>
+        </div>
+        <pn-price-tag class="best-price" [milli]="top.priceMilli" tone="best" size="lg" [unit]="fuel() === 'metano' ? '€/kg' : '€/litro'" />
+      </article>
+
+      <ol class="list">
+        @for (item of rest(); track item.station.id) {
+          <li class="row">
+            <div class="row-info">
+              <p class="row-name">
+                {{ brand(item.station.brand) }}, {{ place(item.station.address, item.station.city) }}
+                @if (item.stale) {
+                  <span class="stale">prezzo del {{ day(item.updatedOn) }}</span>
+                }
+              </p>
+              <p class="muted">{{ distance(item.distanceKm) }}</p>
+            </div>
+            <div class="row-price">
+              <pn-price-tag [milli]="item.priceMilli" size="md" />
+              @if (item.deltaMilli > 0) {
+                <p class="delta">{{ cents(item.deltaMilli) }}</p>
+              }
+            </div>
+          </li>
+        }
+      </ol>
+
+      @if (hasMore()) {
+        <button pnButton variant="secondary" block type="button" (click)="showMore()">Mostra altri distributori</button>
+      }
+    } @else {
+      <div class="state">
+        <h2 id="results-title">Nessun distributore entro {{ radiusKm() }} km</h2>
+        <p>Qui nessun impianto ha comunicato questo carburante. Prova ad allargare la ricerca o a scegliere un altro carburante.</p>
+        @if (nextRadius(); as next) {
+          <button pnButton type="button" (click)="widen()">Cerca entro {{ next }} km</button>
+        }
+      </div>
+    }
+  </section>
+</div>

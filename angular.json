@@ -80,6 +80,12 @@
               }
             ],
             "styles": [
+              "node_modules/@fontsource/barlow/400.css",
+              "node_modules/@fontsource/barlow/500.css",
+              "node_modules/@fontsource/barlow/600.css",
+              "node_modules/@fontsource/barlow-condensed/600.css",
+              "node_modules/@fontsource/barlow-condensed/700.css",
+              "projects/design-system/src/styles/tokens.css",
               "projects/pieno/src/styles.scss"
             ]
           },

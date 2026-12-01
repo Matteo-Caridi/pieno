@@ -1,0 +1,229 @@
+:host {
+  display: block;
+  padding: 0 var(--pn-space-4);
+}
+
+.layout {
+  display: grid;
+  gap: var(--pn-space-6);
+}
+
+@media (min-width: 900px) {
+  .layout {
+    grid-template-columns: minmax(300px, 380px) 1fr;
+    align-items: start;
+    gap: var(--pn-space-8);
+  }
+  .controls {
+    position: sticky;
+    top: var(--pn-space-4);
+  }
+}
+
+.controls {
+  display: grid;
+  gap: var(--pn-space-4);
+  padding: var(--pn-space-5);
+  border-radius: var(--pn-radius-lg);
+  background: var(--pn-color-surface);
+  box-shadow: var(--pn-shadow-raised);
+
+  h1 { font-size: 1.75rem; }
+}
+
+.lead { color: var(--pn-color-text-muted); }
+
+.place {
+  display: flex;
+  align-items: center;
+  gap: var(--pn-space-3);
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--pn-color-price);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--pn-color-price) 20%, transparent);
+}
+
+.place-label {
+  flex: 1;
+  font-weight: 600;
+  font-size: 1.0625rem;
+}
+
+.notice {
+  padding: var(--pn-space-3);
+  border-radius: var(--pn-radius-md);
+  background: var(--pn-color-stale-bg);
+  color: var(--pn-color-stale-text);
+  font-size: 0.9375rem;
+}
+
+.city {
+  display: grid;
+  gap: var(--pn-space-2);
+
+  label { font-weight: 500; }
+}
+
+.city-row {
+  display: flex;
+  gap: var(--pn-space-2);
+
+  input {
+    flex: 1;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0 var(--pn-space-3);
+    border: 1px solid var(--pn-color-border);
+    border-radius: var(--pn-radius-md);
+    background: var(--pn-color-canvas);
+    color: var(--pn-color-text);
+    font: inherit;
+  }
+
+  input[aria-invalid='true'] { border-color: var(--pn-color-more-expensive); }
+}
+
+.field-error {
+  color: var(--pn-color-more-expensive);
+  font-size: 0.9375rem;
+}
+
+.results-head {
+  margin-bottom: var(--pn-space-4);
+
+  h2 { font-size: 1.625rem; }
+}
+
+.muted {
+  color: var(--pn-color-text-muted);
+  font-size: 0.9375rem;
+}
+
+.best {
+  display: flex;
+  align-items: stretch;
+  border: 1px solid var(--pn-color-border);
+  border-radius: var(--pn-radius-lg);
+  background: var(--pn-color-surface);
+  overflow: hidden;
+
+  h3 {
+    font: 600 1.0625rem/1.3 var(--pn-font-text);
+  }
+}
+
+.best-info {
+  flex: 1;
+  display: grid;
+  gap: var(--pn-space-1);
+  align-content: start;
+  padding: var(--pn-space-4);
+}
+
+.best-flag {
+  margin-top: var(--pn-space-1);
+  color: var(--pn-color-best-text);
+  font-weight: 600;
+  font-size: 0.875rem;
+}
+
+.directions {
+  margin-top: var(--pn-space-1);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--pn-color-link);
+  text-underline-offset: 3px;
+}
+
+
+.best-price {
+  min-width: 112px;
+  border-radius: 0;
+  padding: var(--pn-space-4) var(--pn-space-3);
+}
+
+.list {
+  margin: var(--pn-space-2) 0 var(--pn-space-4);
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--pn-space-3);
+  padding: var(--pn-space-3) 0;
+  border-bottom: 1px solid var(--pn-color-border);
+}
+
+.row-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.row-name {
+  font-weight: 600;
+  font-size: 1rem;
+}
+
+.row-price {
+  text-align: right;
+  min-width: 84px;
+}
+
+.delta {
+  color: var(--pn-color-more-expensive);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.stale {
+  display: inline-block;
+  margin-left: var(--pn-space-1);
+  padding: 1px var(--pn-space-2);
+  border-radius: var(--pn-radius-sm);
+  background: var(--pn-color-stale-bg);
+  color: var(--pn-color-stale-text);
+  font-size: 0.75rem;
+  font-weight: 600;
+  vertical-align: 2px;
+}
+
+.state {
+  display: grid;
+  gap: var(--pn-space-3);
+  justify-items: start;
+  padding: var(--pn-space-6) var(--pn-space-5);
+  border-radius: var(--pn-radius-lg);
+  background: var(--pn-color-surface);
+
+  h2 { font-size: 1.5rem; }
+  p { color: var(--pn-color-text-muted); max-width: 52ch; }
+}
+
+.state--quiet {
+  background: transparent;
+  border: 1px dashed var(--pn-color-border);
+}
+
+.skeleton {
+  display: grid;
+  gap: var(--pn-space-3);
+
+  div {
+    height: 72px;
+    border-radius: var(--pn-radius-lg);
+    background: var(--pn-color-surface-sunken);
+    animation: pulse 1.2s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes pulse { to { opacity: 0.5; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton div { animation: none; }
+}

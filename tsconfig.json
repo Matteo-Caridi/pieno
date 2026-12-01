@@ -14,7 +14,7 @@
     "target": "ES2022",
     "module": "preserve",
     "paths": {
-      "@pieno/design-system": ["./dist/design-system"]
+      "@pieno/design-system": ["./projects/design-system/src/public-api.ts"]
     }
   },
   "angularCompilerOptions": {

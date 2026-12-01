@@ -1,0 +1,16 @@
+:host {
+  display: block;
+  padding: 0 var(--pn-space-4);
+}
+
+.prose {
+  max-width: 68ch;
+  display: grid;
+  gap: var(--pn-space-3);
+
+  h1 { font-size: 2.25rem; }
+  h2 { font-size: 1.375rem; margin-top: var(--pn-space-4); }
+  p { line-height: 1.6; }
+}
+
+.updated { color: var(--pn-color-text-muted); }
