@@ -6,16 +6,16 @@
   },
   "newProjectRoot": "projects",
   "projects": {
-    "ui": {
+    "design-system": {
       "projectType": "library",
-      "root": "projects/ui",
-      "sourceRoot": "projects/ui",
-      "prefix": "cui",
+      "root": "projects/design-system",
+      "sourceRoot": "projects/design-system",
+      "prefix": "pn",
       "architect": {
         "build": {
           "builder": "@angular/build:library",
           "options": {
-            "tsConfig": "projects/ui/tsconfig.lib.json"
+            "tsConfig": "projects/design-system/tsconfig.lib.json"
           },
           "configurations": {
             "production": {},
@@ -29,12 +29,12 @@
         "test": {
           "builder": "@angular/build:unit-test",
           "options": {
-            "tsConfig": "projects/ui/tsconfig.spec.json"
+            "tsConfig": "projects/design-system/tsconfig.spec.json"
           }
         }
       }
     },
-    "showcase": {
+    "pieno": {
       "projectType": "application",
       "schematics": {
         "@schematics/angular:component": {
@@ -63,23 +63,25 @@
           "skipTests": true
         }
       },
-      "root": "projects/showcase",
-      "sourceRoot": "projects/showcase/src",
-      "prefix": "app",
+      "root": "projects/pieno",
+      "sourceRoot": "projects/pieno/src",
+      "prefix": "pn",
       "architect": {
         "build": {
           "builder": "@angular/build:application",
           "options": {
-            "browser": "projects/showcase/src/main.ts",
-            "tsConfig": "projects/showcase/tsconfig.app.json",
+            "browser": "projects/pieno/src/main.ts",
+            "tsConfig": "projects/pieno/tsconfig.app.json",
             "inlineStyleLanguage": "scss",
             "assets": [
               {
                 "glob": "**/*",
-                "input": "projects/showcase/public"
+                "input": "projects/pieno/public"
               }
             ],
-            "styles": ["projects/showcase/src/styles.scss"]
+            "styles": [
+              "projects/pieno/src/styles.scss"
+            ]
           },
           "configurations": {
             "production": {
@@ -109,10 +111,10 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "showcase:build:production"
+              "buildTarget": "pieno:build:production"
             },
             "development": {
-              "buildTarget": "showcase:build:development"
+              "buildTarget": "pieno:build:development"
             }
           },
           "defaultConfiguration": "development"

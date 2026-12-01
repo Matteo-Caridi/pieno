@@ -1,0 +1,83 @@
+:host {
+  --_bg: var(--pn-color-primary);
+  --_bg-hover: var(--pn-color-primary-hover);
+  --_fg: var(--pn-color-on-primary);
+  --_border: transparent;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--pn-space-2);
+  min-height: 40px;
+  padding: 0 var(--pn-space-4);
+  border: 1px solid var(--_border);
+  border-radius: var(--pn-radius-md);
+  background: var(--_bg);
+  color: var(--_fg);
+  font: 600 var(--pn-font-size-sm) / 1 var(--pn-font-sans);
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    background-color var(--pn-duration-fast) var(--pn-ease-standard),
+    transform var(--pn-duration-fast) var(--pn-ease-standard);
+}
+
+:host(:hover) { background: var(--_bg-hover); }
+:host(:active) { transform: translateY(1px); }
+
+:host(:focus-visible) {
+  outline: 2px solid var(--pn-color-focus-ring);
+  outline-offset: 2px;
+}
+
+:host(.pn-button--secondary) {
+  --_bg: var(--pn-color-surface);
+  --_bg-hover: var(--pn-color-bg-subtle);
+  --_fg: var(--pn-color-text);
+  --_border: var(--pn-color-border);
+}
+
+:host(.pn-button--ghost) {
+  --_bg: transparent;
+  --_bg-hover: var(--pn-color-primary-subtle);
+  --_fg: var(--pn-color-primary);
+}
+
+:host(.pn-button--danger) {
+  --_bg: var(--pn-color-danger);
+  --_bg-hover: var(--pn-color-danger-hover);
+  --_fg: var(--pn-color-on-primary);
+}
+
+:host(.pn-button--sm) { min-height: 32px; padding: 0 var(--pn-space-3); }
+:host(.pn-button--lg) { min-height: 48px; padding: 0 var(--pn-space-6); font-size: var(--pn-font-size-md); }
+:host(.pn-button--block) { display: flex; width: 100%; }
+
+:host(:disabled),
+:host([aria-disabled='true']:not(.is-loading)) {
+  --_bg: var(--pn-color-disabled-bg);
+  --_bg-hover: var(--pn-color-disabled-bg);
+  --_fg: var(--pn-color-disabled-text);
+  --_border: transparent;
+  cursor: not-allowed;
+  transform: none;
+}
+
+:host(.is-loading) { cursor: progress; }
+:host(.is-loading) .pn-button__label { opacity: 0.7; }
+
+.pn-button__spinner {
+  width: 1em;
+  height: 1em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: pn-spin 700ms linear infinite;
+}
+
+@keyframes pn-spin { to { transform: rotate(360deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .pn-button__spinner { animation-duration: 2s; }
+}

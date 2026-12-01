@@ -7,22 +7,22 @@ export type ButtonSize = 'sm' | 'md' | 'lg';
  * Button applied as an attribute on a native <button> or <a>,
  * so keyboard handling, form submission and semantics stay native.
  *
- * <button cuiButton variant="primary">Save</button>
+ * <button pnButton variant="primary">Save</button>
  */
 @Component({
-  selector: 'button[cuiButton], a[cuiButton]',
+  selector: 'button[pnButton], a[pnButton]',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
-    class: 'cui-button',
+    class: 'pn-button',
     '[class]': 'hostClasses()',
     '[attr.aria-busy]': 'loading() || null',
     '[attr.aria-disabled]': 'loading() || null',
   },
   template: `
     @if (loading()) {
-      <span class="cui-button__spinner" aria-hidden="true"></span>
+      <span class="pn-button__spinner" aria-hidden="true"></span>
     }
-    <span class="cui-button__label"><ng-content /></span>
+    <span class="pn-button__label"><ng-content /></span>
   `,
   styleUrl: './button.scss',
 })
@@ -35,11 +35,11 @@ export class Button {
 
   protected readonly hostClasses = computed(() =>
     [
-      'cui-button',
-      `cui-button--${this.variant()}`,
-      `cui-button--${this.size()}`,
+      'pn-button',
+      `pn-button--${this.variant()}`,
+      `pn-button--${this.size()}`,
       this.loading() ? 'is-loading' : '',
-      this.block() ? 'cui-button--block' : '',
+      this.block() ? 'pn-button--block' : '',
     ].join(' '),
   );
 }

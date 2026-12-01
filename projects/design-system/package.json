@@ -1,5 +1,5 @@
 {
-  "name": "@matteo-caridi/ui",
+  "name": "@pieno/design-system",
   "version": "0.0.1",
   "peerDependencies": {
     "@angular/common": "^22.3.0",
