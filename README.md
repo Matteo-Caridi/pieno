@@ -14,7 +14,7 @@ Trova il distributore più economico vicino a te, con i prezzi ufficiali che i g
 
 ## Scelte progettuali
 
-**Dati.** Il Ministero pubblica due CSV ogni mattina, l'anagrafica degli impianti e i prezzi in vigore alle 8. Il sito non permette richieste dal browser, quindi una GitHub Action li scarica ogni giorno, li unisce e pubblica un unico JSON insieme all'app (`tools/dataset`). Il parser legge le colonne dall'intestazione e riconosce sia il separatore attuale (`|`) sia quello usato fino a febbraio 2026 (`;`). Se gli impianti letti sono meno di mille, la build si ferma invece di pubblicare un dataset parziale.
+**Dati.** Il Ministero pubblica due CSV ogni mattina, l'anagrafica degli impianti e i prezzi in vigore alle 8. Il sito non permette richieste dal browser, quindi una GitHub Action li scarica due volte al giorno, li unisce e pubblica un unico JSON insieme all'app (`tools/dataset`). Il server del Ministero rifiuta spesso le connessioni dalle macchine cloud, perciò lo script interroga anche due archivi pubblici che copiano gli stessi file ogni giorno e tiene l'estrazione più recente; se nessuna fonte risponde, resta online l'ultimo dataset pubblicato con la sua data. Il parser legge le colonne dall'intestazione, riconosce sia il separatore attuale (`|`) sia quello usato fino a febbraio 2026 (`;`) e ricompone i nomi degli impianti che contengono il separatore stesso (circa un centinaio di righe al giorno). Se gli impianti letti sono meno di mille, la build si ferma invece di pubblicare un dataset parziale.
 
 **Prezzi in millesimi di euro.** I prezzi sono salvati come interi (1729 invece di 1,729): niente errori di arrotondamento nei confronti e nelle differenze.
 
@@ -30,7 +30,8 @@ Trova il distributore più economico vicino a te, con i prezzi ufficiali che i g
 
 ```bash
 npm ci
-PIENO_CSV_DIR=./csv npm run dataset   # oppure senza variabile per scaricare i dati del giorno
+node tools/dataset/fetch.mjs csv      # scarica i CSV del giorno dalla fonte più aggiornata
+PIENO_CSV_DIR=./csv npm run dataset
 npm start
 npm run test:dataset
 ```

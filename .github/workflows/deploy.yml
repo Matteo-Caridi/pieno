@@ -4,8 +4,10 @@ on:
   push:
     branches: [main]
   schedule:
-    # The ministry publishes the 8 a.m. prices once a day; refresh mid-morning.
+    # The ministry publishes the 8 a.m. prices once a day; the archives copy
+    # them during the day, so check twice.
     - cron: '30 9 * * *'
+    - cron: '30 15 * * *'
   workflow_dispatch:
 
 permissions:
@@ -28,22 +30,16 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run test:dataset
+      # The ministry server often refuses cloud machines: the script also checks
+      # public archives of the same files and keeps the most recent extraction.
       - name: Download today's prices
         id: download
         continue-on-error: true
-        run: |
-          mkdir -p csv
-          for file in anagrafica_impianti_attivi.csv prezzo_alle_8.csv; do
-            curl --fail --silent --show-error --location \
-              --retry 5 --retry-delay 20 --retry-all-errors \
-              --connect-timeout 60 --max-time 300 \
-              --output "csv/$file" "https://www.mimit.gov.it/images/exportCSV/$file"
-          done
+        run: node tools/dataset/fetch.mjs csv
       - name: Build dataset
         if: steps.download.outcome == 'success'
         run: PIENO_CSV_DIR=csv npm run dataset
-      # The ministry server sometimes refuses connections from outside Italy.
-      # Keep the site online with the last published prices; the app shows their date.
+      # No source answered: keep the site online with the last published prices.
       - name: Reuse the last published dataset
         if: steps.download.outcome != 'success'
         run: |
