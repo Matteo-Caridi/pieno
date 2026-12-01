@@ -9,7 +9,10 @@
     "test": "ng test",
     "dataset": "node tools/dataset/build.mjs",
     "test:dataset": "node --test tools/dataset/parse.test.mjs",
-    "build:pages": "ng build pieno --base-href /pieno/"
+    "build:pages": "ng build pieno --base-href /pieno/",
+    "storybook": "ng run design-system:storybook",
+    "build-storybook": "ng run design-system:build-storybook",
+    "e2e": "playwright test"
   },
   "private": true,
   "packageManager": "npm@10.9.9",
@@ -27,13 +30,19 @@
     "tslib": "^2.3.0"
   },
   "devDependencies": {
+    "@angular-devkit/build-angular": "^22.3.0",
     "@angular/build": "^22.3.0",
     "@angular/cli": "^22.3.0",
     "@angular/compiler-cli": "^22.3.0",
+    "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.65.1",
+    "@storybook/addon-a11y": "^11.0.0",
+    "@storybook/addon-docs": "^11.0.0",
+    "@storybook/angular": "^11.0.0",
     "axe-core": "^4.14.1",
     "jsdom": "^31.0.0",
     "prettier": "^3.8.1",
+    "storybook": "^11.0.0",
     "typescript": "~6.0.2",
     "vitest": "^5.0.0"
   }
