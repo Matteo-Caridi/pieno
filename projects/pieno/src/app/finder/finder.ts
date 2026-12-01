@@ -5,6 +5,7 @@ import { formatDistance } from '../data/geo';
 import { NearbyStation, cityCenter, findNearby } from '../data/nearby';
 import { Fuel, PriceKey, Service } from '../data/station';
 import { StationsStore } from '../data/stations-store';
+import { Colophon } from '../colophon/colophon';
 import { cleanAddress, daysBefore, formatDay, titleCase } from '../data/text';
 import { LocationService } from '../location/location';
 import { StationMap } from '../map/station-map';
@@ -30,10 +31,6 @@ const RADII: readonly SegmentOption<Radius>[] = [
 ];
 
 type View = 'lista' | 'mappa';
-const VIEWS: readonly SegmentOption<View>[] = [
-  { value: 'lista', label: 'Lista' },
-  { value: 'mappa', label: 'Mappa' },
-];
 
 const PAGE = 30;
 const WIDE = '(min-width: 900px)';
@@ -41,7 +38,8 @@ const WIDE = '(min-width: 900px)';
 @Component({
   selector: 'pn-finder',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Button, NgTemplateOutlet, PriceTag, SegmentedControl, StationMap],
+  imports: [Button, Colophon, NgTemplateOutlet, PriceTag, SegmentedControl, StationMap],
+  host: { '[class.is-located]': "location.state().status === 'located' && store.dataset.hasValue()" },
   templateUrl: './finder.html',
   styleUrl: './finder.scss',
 })
@@ -53,7 +51,6 @@ export class Finder {
   protected readonly fuels = FUELS;
   protected readonly services = SERVICES;
   protected readonly radii = RADII;
-  protected readonly views = VIEWS;
 
   protected readonly fuel = this.preferences.fuel;
   /** LPG and methane are almost always sold attended, so the default follows the fuel. */

@@ -57,12 +57,12 @@ label:has(input:focus-visible) {
 :host(.pn-segmented--fill) {
   fieldset {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 4rem), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 3.25rem), 1fr));
   }
 
   label {
     justify-content: center;
-    padding: 0 var(--pn-space-2);
+    padding: 0 var(--pn-space-1);
     font-size: 0.9375rem;
     text-align: center;
   }

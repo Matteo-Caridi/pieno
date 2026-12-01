@@ -1,7 +1,7 @@
 <div class="layout" [class.layout--located]="location.state().status === 'located'">
   <div class="side">
   <section class="controls" aria-labelledby="controls-title">
-    <h1 id="controls-title">Dove fai il pieno?</h1>
+    <h1 id="controls-title" [class.visually-hidden]="location.state().status === 'located'">Dove fai il pieno?</h1>
 
     @switch (location.state().status) {
       @case ('located') {
@@ -54,11 +54,15 @@
 
     <div class="choices">
       <pn-segmented-control fill legend="Carburante" [options]="fuels" [(value)]="fuel" />
-      @if (showServiceChoice()) {
-        <pn-segmented-control fill legend="Modalità di servizio" [options]="services" [(value)]="service" />
-      }
-      @if (location.state().status === 'located') {
-        <pn-segmented-control fill legend="Distanza massima" [options]="radii" [(value)]="radius" />
+      @if (showServiceChoice() || location.state().status === 'located') {
+        <div class="choices-row" [class.choices-row--split]="showServiceChoice() && location.state().status === 'located'">
+          @if (showServiceChoice()) {
+            <pn-segmented-control fill legend="Modalità di servizio" [options]="services" [(value)]="service" />
+          }
+          @if (location.state().status === 'located') {
+            <pn-segmented-control fill legend="Distanza massima" [options]="radii" [(value)]="radius" />
+          }
+        </div>
       }
     </div>
   </section>
@@ -87,30 +91,32 @@
         <p>Controlla la connessione e riprova.</p>
         <button pnButton variant="secondary" type="button" (click)="store.dataset.reload()">Riprova</button>
       </div>
+      <pn-colophon />
     } @else if (location.state().status !== 'located') {
       <div class="state state--quiet">
         <h2 id="results-title">Scegli dove cercare</h2>
         <p>Usa la tua posizione o cerca un comune per vedere i distributori della zona, dal più economico.</p>
       </div>
+      <pn-colophon />
     } @else if (best(); as top) {
       <header class="results-head">
-        <div>
-          <h2 id="results-title">{{ heading() }}</h2>
-          <p class="muted">{{ summary() }}</p>
-        </div>
-        @if (!wide()) {
-          <pn-segmented-control class="views" fill legend="Mostra come" [options]="views" [(value)]="view" />
-        }
+        <h2 id="results-title">{{ heading() }}</h2>
+        <p class="muted">{{ summary() }}</p>
       </header>
 
       @if (!showList()) {
         <div class="map-panel">
+          <button class="view-switch view-switch--top" type="button" (click)="view.set('lista')">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 5h12M4 10h12M4 15h12" /></svg>
+            Lista
+          </button>
           <ng-container [ngTemplateOutlet]="mapTpl" />
           @if (focus(); as item) {
             <ng-container [ngTemplateOutlet]="card" [ngTemplateOutletContext]="{ $implicit: item, best: item.deltaMilli === 0 && item === top }" />
           }
         </div>
       } @else {
+        <div class="scroller" role="region" tabindex="0" aria-label="Distributori, dal più economico">
         <ng-container [ngTemplateOutlet]="card" [ngTemplateOutletContext]="{ $implicit: top, best: true }" />
 
         <ol class="list" aria-label="Altri distributori, dal più economico">
@@ -156,6 +162,14 @@
             Mostra altri {{ results().length - visible() < 30 ? results().length - visible() : 30 }} distributori
           </button>
         }
+        <pn-colophon />
+        </div>
+        @if (!wide()) {
+          <button class="view-switch" type="button" (click)="view.set('mappa')">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 5 7.5 3l5 2 5-2v12l-5 2-5-2-5 2zM7.5 3v12M12.5 5v12" /></svg>
+            Mappa
+          </button>
+        }
       }
     } @else {
       <div class="state">
@@ -165,6 +179,7 @@
           <button pnButton type="button" (click)="widen()">Cerca entro {{ next.label }}</button>
         }
       </div>
+      <pn-colophon />
     }
   </section>
 </div>

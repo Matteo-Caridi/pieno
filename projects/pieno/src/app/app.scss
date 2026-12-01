@@ -1,7 +1,9 @@
+// The page itself never scrolls: the masthead stays put and each view
+// decides what scrolls inside the space that is left.
 :host {
   display: flex;
   flex-direction: column;
-  min-height: 100dvh;
+  height: 100dvh;
 }
 
 .skip-link {
@@ -21,6 +23,7 @@
   max-width: 1120px;
   width: 100%;
   margin: 0 auto;
+  flex-shrink: 0;
 }
 
 .wordmark {
@@ -31,21 +34,8 @@
 
 main {
   flex: 1;
+  min-height: 0;
   width: 100%;
-  max-width: 1120px;
-  margin: 0 auto;
+  overflow-y: auto;
   outline: none;
-}
-
-.colophon {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--pn-space-2) var(--pn-space-4);
-  justify-content: space-between;
-  max-width: 1120px;
-  width: 100%;
-  margin: 0 auto;
-  padding: var(--pn-space-6) var(--pn-space-4) max(env(safe-area-inset-bottom), var(--pn-space-6));
-  color: var(--pn-color-text-muted);
-  font-size: 0.875rem;
 }

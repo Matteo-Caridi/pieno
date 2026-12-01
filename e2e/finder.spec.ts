@@ -127,3 +127,24 @@ test('privacy page opens from a deep link', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1, name: 'Privacy' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'La mappa' })).toBeVisible();
 });
+
+test('only the list scrolls, the page stays still', async ({ page }) => {
+  await open(page);
+  await page.route('**/data/stations.json', async (route) => {
+    // Enough stations to overflow any screen.
+    const data = JSON.parse(fixture);
+    data.stations = Array.from({ length: 60 }, (_, i) => [100 + i, 'Esso', `VIA ${i}`, 'TORINO', 'TO', 0, 4507000 + i * 10, 768700, [0, 1850 + i, 0]]);
+    await route.fulfill({ body: JSON.stringify(data), contentType: 'application/json' });
+  });
+  await page.reload();
+  await locate(page);
+  const scroller = page.locator('.scroller');
+  const overflow = await page.evaluate(() => ({
+    page: document.documentElement.scrollHeight > window.innerHeight,
+    main: document.querySelector('main')!.scrollHeight > document.querySelector('main')!.clientHeight + 1,
+  }));
+  expect(overflow).toEqual({ page: false, main: false });
+  expect(await scroller.evaluate((e) => e.scrollHeight > e.clientHeight)).toBe(true);
+  await scroller.evaluate((e) => (e.scrollTop = e.scrollHeight));
+  await expect(page.locator('#results-title')).toBeInViewport();
+});
