@@ -1,10 +1,13 @@
 import { Injectable, computed } from '@angular/core';
 import { httpResource } from '@angular/common/http';
-import { Dataset } from './station';
+import { PackedDataset, unpackDataset } from './station';
+import { titleCase } from './text';
 
 @Injectable({ providedIn: 'root' })
 export class StationsStore {
-  readonly dataset = httpResource<Dataset>(() => 'data/stations.json');
+  readonly dataset = httpResource(() => 'data/stations.json', {
+    parse: (raw) => unpackDataset(raw as PackedDataset),
+  });
 
   readonly stations = computed(() => (this.dataset.hasValue() ? this.dataset.value().stations : []));
   readonly extractedOn = computed(() => (this.dataset.hasValue() ? this.dataset.value().extractedOn : ''));
@@ -14,8 +17,4 @@ export class StationsStore {
     const names = new Set(this.stations().map((s) => s.city));
     return [...names].map(titleCase).sort((a, b) => a.localeCompare(b, 'it'));
   });
-}
-
-function titleCase(value: string): string {
-  return value.toLocaleLowerCase('it-IT').replace(/(^|[\s'-])(\p{L})/gu, (_, sep, ch) => sep + ch.toLocaleUpperCase('it-IT'));
 }

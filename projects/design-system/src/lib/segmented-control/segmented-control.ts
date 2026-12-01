@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input, model } from '@angular/core';
+import { ChangeDetectionStrategy, Component, booleanAttribute, input, model } from '@angular/core';
 
 export interface SegmentOption<T extends string> {
   value: T;
@@ -14,6 +14,7 @@ let nextId = 0;
 @Component({
   selector: 'pn-segmented-control',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '[class.pn-segmented--fill]': 'fill()' },
   template: `
     <fieldset>
       <legend class="visually-hidden">{{ legend() }}</legend>
@@ -37,5 +38,7 @@ export class SegmentedControl<T extends string> {
   readonly options = input.required<readonly SegmentOption<T>[]>();
   readonly legend = input.required<string>();
   readonly value = model.required<T>();
+  /** Options share the full width in equal columns, wrapping only when the text is enlarged. */
+  readonly fill = input(false, { transform: booleanAttribute });
   protected readonly name = `pn-segmented-${nextId++}`;
 }

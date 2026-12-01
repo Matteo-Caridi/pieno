@@ -11,7 +11,7 @@ label {
   position: relative;
   display: inline-flex;
   align-items: center;
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 var(--pn-space-4);
   border: 1px solid var(--pn-color-border);
   border-radius: var(--pn-radius-pill);
@@ -48,4 +48,22 @@ label:has(input:focus-visible) {
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+:host {
+  display: block;
+}
+
+:host(.pn-segmented--fill) {
+  fieldset {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 4rem), 1fr));
+  }
+
+  label {
+    justify-content: center;
+    padding: 0 var(--pn-space-2);
+    font-size: 0.9375rem;
+    text-align: center;
+  }
 }
