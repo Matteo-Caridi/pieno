@@ -86,13 +86,12 @@ export function parseStations(text) {
     stations.set(r['idimpianto'], {
       id: Number(r['idimpianto']),
       brand: r['bandiera'],
-      name: r['nome impianto'],
       address: r['indirizzo'],
       city: r['comune'],
       province: r['provincia'],
       highway: /autostrad/i.test(r['tipo impianto'] ?? ''),
-      lat: Math.round(lat * 1e5) / 1e5,
-      lon: Math.round(lon * 1e5) / 1e5,
+      lat,
+      lon,
     });
   }
   return { date, stations };
@@ -116,27 +115,91 @@ export function parsePrices(text) {
   return { date, prices };
 }
 
+export const PRICE_KEYS = [
+  'benzina:self',
+  'benzina:servito',
+  'gasolio:self',
+  'gasolio:servito',
+  'gpl:self',
+  'gpl:servito',
+  'metano:self',
+  'metano:servito',
+];
+
+/** Prices communicated longer ago than this are no longer published. */
+export const MAX_AGE_DAYS = 30;
+/** A price outside these ratios of the national median is a typing error. */
+const PLAUSIBLE = { min: 0.7, max: 1.5 };
+
+const DAY_MS = 86_400_000;
+const daysBetween = (from, to) => Math.round((Date.parse(to) - Date.parse(from)) / DAY_MS);
+
+function median(values) {
+  const sorted = [...values].sort((a, b) => a - b);
+  const mid = sorted.length >> 1;
+  return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+}
+
 /**
- * Joins stations and prices into the compact shape served to the app.
- * Prices are stored in thousandths of a euro to avoid floating point noise.
+ * Joins stations and prices into the compact shape served to the app:
+ *
+ *   { extractedOn, source, priceKeys, stations: [[id, brand, address, city,
+ *     province, highway, latE5, lonE5, [keyIndex, milli, ageDays, ...]]] }
+ *
+ * Prices are integers in thousandths of a euro, coordinates integers in
+ * hundred-thousandths of a degree: the file stays small and free of floating
+ * point noise. The station name is left out, the app does not show it.
  */
 export function buildDataset(stationsCsv, pricesCsv) {
   const { date, stations } = parseStations(stationsCsv);
-  const { prices } = parsePrices(pricesCsv);
+  const { date: pricesDate, prices } = parsePrices(pricesCsv);
+  const extractedOn = pricesDate ?? date;
+
   const byStation = new Map();
+  const byKey = new Map(PRICE_KEYS.map((key) => [key, []]));
   for (const p of prices) {
     if (!stations.has(p.id)) continue;
-    const entry = byStation.get(p.id) ?? {};
+    const age = p.updatedOn && extractedOn ? daysBetween(p.updatedOn, extractedOn) : 0;
+    if (age > MAX_AGE_DAYS) continue;
     const key = `${p.fuel}:${p.self ? 'self' : 'servito'}`;
-    const current = entry[key];
     const milli = Math.round(p.price * 1000);
-    if (!current || milli < current[0]) entry[key] = [milli, p.updatedOn];
+    const entry = byStation.get(p.id) ?? new Map();
+    const current = entry.get(key);
+    if (!current || milli < current.milli) entry.set(key, { milli, age: Math.max(0, age) });
     byStation.set(p.id, entry);
   }
-  const out = [];
-  for (const [id, station] of stations) {
-    const stationPrices = byStation.get(id);
-    if (stationPrices) out.push({ ...station, prices: stationPrices });
+  for (const entry of byStation.values()) {
+    for (const [key, point] of entry) byKey.get(key).push(point.milli);
   }
-  return { extractedOn: date, source: 'MIMIT, licenza IODL 2.0', stations: out };
+  const bounds = new Map(
+    [...byKey].filter(([, values]) => values.length).map(([key, values]) => {
+      const m = median(values);
+      return [key, { min: m * PLAUSIBLE.min, max: m * PLAUSIBLE.max }];
+    }),
+  );
+
+  const out = [];
+  for (const [id, s] of stations) {
+    const entry = byStation.get(id);
+    if (!entry) continue;
+    const packed = [];
+    for (const [key, { milli, age }] of entry) {
+      const { min, max } = bounds.get(key);
+      if (milli < min || milli > max) continue;
+      packed.push(PRICE_KEYS.indexOf(key), milli, age);
+    }
+    if (!packed.length) continue;
+    out.push([
+      s.id,
+      s.brand,
+      s.address,
+      s.city,
+      s.province,
+      s.highway ? 1 : 0,
+      Math.round(s.lat * 1e5),
+      Math.round(s.lon * 1e5),
+      packed,
+    ]);
+  }
+  return { extractedOn, source: 'MIMIT, licenza IODL 2.0', priceKeys: PRICE_KEYS, stations: out };
 }
