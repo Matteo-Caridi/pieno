@@ -31,7 +31,10 @@
       "path": "./projects/design-system/tsconfig.spec.json"
     },
     {
-      "path": "./projects/showcase/tsconfig.app.json"
+      "path": "./projects/pieno/tsconfig.app.json"
+    },
+    {
+      "path": "./projects/pieno/tsconfig.spec.json"
     }
   ]
 }

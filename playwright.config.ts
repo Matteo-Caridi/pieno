@@ -17,13 +17,30 @@ export default defineConfig({
     // Lets the suite run where Playwright cannot download its own browser.
     launchOptions: process.env['PW_CHROMIUM'] ? { executablePath: process.env['PW_CHROMIUM'] } : {},
   },
-  projects: [
-    { name: 'mobile', use: { ...devices['Pixel 7'] } },
-    { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
-  ],
-  webServer: {
-    command: 'node e2e/serve.mjs dist/pieno/browser 4300',
-    url: 'http://localhost:4300',
-    reuseExistingServer: !process.env['CI'],
+  expect: {
+    // Small rendering differences between machines are not regressions.
+    toHaveScreenshot: { maxDiffPixelRatio: 0.01, threshold: 0.2 },
   },
+  snapshotPathTemplate: '{testDir}/visual/__screenshots__/{arg}{ext}',
+  projects: [
+    { name: 'mobile', testIgnore: /visual/, use: { ...devices['Pixel 7'] } },
+    { name: 'desktop', testIgnore: /visual/, use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
+    {
+      name: 'visual',
+      testMatch: /visual\/.*\.spec\.ts/,
+      use: { ...devices['Desktop Chrome'], viewport: { width: 800, height: 600 }, baseURL: 'http://localhost:4301' },
+    },
+  ],
+  webServer: [
+    {
+      command: 'node e2e/serve.mjs dist/pieno/browser 4300',
+      url: 'http://localhost:4300',
+      reuseExistingServer: !process.env['CI'],
+    },
+    {
+      command: 'node e2e/serve.mjs dist/storybook 4301',
+      url: 'http://localhost:4301/iframe.html',
+      reuseExistingServer: !process.env['CI'],
+    },
+  ],
 });

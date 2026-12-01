@@ -31,6 +31,8 @@ jobs:
       - run: npm ci
       - run: npm run test:dataset
       - run: npm run test:tokens
+      - name: Unit tests
+        run: npm test
       # The ministry server often refuses cloud machines: the script also checks
       # public archives of the same files and keeps the most recent extraction.
       - name: Download today's prices
@@ -48,18 +50,19 @@ jobs:
           curl --fail --silent --show-error --location --retry 3 \
             --output projects/pieno/public/data/stations.json \
             https://matteo-caridi.github.io/pieno/data/stations.json
-      - name: End-to-end tests
+      - name: End-to-end and visual regression tests
         run: |
           npx ng build pieno
+          npm run build-storybook
           npx playwright install --with-deps chromium
           npm run e2e
+          npm run test:visual
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
           name: playwright-traces
           path: test-results
       - run: npm run build:pages
-      - run: npm run build-storybook
       - name: Publish Storybook and serve deep links
         run: |
           cp -r dist/storybook dist/pieno/browser/storybook
