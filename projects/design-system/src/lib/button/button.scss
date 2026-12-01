@@ -45,12 +45,12 @@
 }
 
 :host(.pn-button--danger) {
-  --_bg: var(--pn-color-more-expensive);
-  --_bg-hover: var(--pn-color-more-expensive);
-  --_fg: var(--pn-color-on-price);
+  --_bg: var(--pn-color-danger);
+  --_bg-hover: var(--pn-color-danger);
+  --_fg: var(--pn-color-on-danger);
 }
 
-:host(.pn-button--sm) { min-height: 32px; padding: 0 var(--pn-space-3); }
+:host(.pn-button--sm) { min-height: 40px; padding: 0 var(--pn-space-3); }
 :host(.pn-button--lg) { min-height: 48px; padding: 0 var(--pn-space-6); font-size: 1.0625rem; }
 :host(.pn-button--block) { display: flex; width: 100%; }
 

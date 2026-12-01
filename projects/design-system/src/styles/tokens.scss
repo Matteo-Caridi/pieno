@@ -69,31 +69,48 @@
   --pn-color-link: var(--pn-sign-blue-700);
   --pn-color-best-text: var(--pn-motorway-green-700);
   --pn-color-focus: var(--pn-sign-blue-700);
+  --pn-color-danger: var(--pn-brake-red-700);
+  --pn-color-on-danger: var(--pn-white);
   --pn-shadow-raised: 0 1px 0 var(--pn-lane-300), 0 6px 18px rgb(22 27 34 / 8%);
 }
 
+// Dark theme: follows the system unless a page pins a theme with
+// data-theme="light" or data-theme="dark" on the root (Storybook, previews).
+@mixin dark {
+  color-scheme: dark;
+  --pn-color-canvas: var(--pn-asphalt-950);
+  --pn-color-surface: var(--pn-asphalt-900);
+  --pn-color-surface-sunken: var(--pn-asphalt-800);
+  --pn-color-border: var(--pn-asphalt-700);
+  --pn-color-text: var(--pn-lane-100);
+  --pn-color-text-muted: var(--pn-asphalt-300);
+  --pn-color-inverse-surface: var(--pn-lane-100);
+  --pn-color-on-inverse: var(--pn-asphalt-950);
+  --pn-color-price: var(--pn-sign-blue-700);
+  --pn-color-on-price: var(--pn-white);
+  --pn-color-best: var(--pn-motorway-green-700);
+  --pn-color-on-best: var(--pn-white);
+  --pn-color-more-expensive: var(--pn-brake-red-300);
+  --pn-color-stale-bg: #3a2f08;
+  --pn-color-stale-text: var(--pn-marking-yellow-500);
+  --pn-color-link: var(--pn-sign-blue-300);
+  --pn-color-best-text: var(--pn-motorway-green-300);
+  --pn-color-focus: var(--pn-sign-blue-300);
+  --pn-shadow-raised: 0 0 0 1px var(--pn-asphalt-700);
+}
+
 @media (prefers-color-scheme: dark) {
-  :root {
-    --pn-color-canvas: var(--pn-asphalt-950);
-    --pn-color-surface: var(--pn-asphalt-900);
-    --pn-color-surface-sunken: var(--pn-asphalt-800);
-    --pn-color-border: var(--pn-asphalt-700);
-    --pn-color-text: var(--pn-lane-100);
-    --pn-color-text-muted: var(--pn-asphalt-300);
-    --pn-color-inverse-surface: var(--pn-lane-100);
-    --pn-color-on-inverse: var(--pn-asphalt-950);
-    --pn-color-price: var(--pn-sign-blue-700);
-    --pn-color-on-price: var(--pn-white);
-    --pn-color-best: var(--pn-motorway-green-700);
-    --pn-color-on-best: var(--pn-white);
-    --pn-color-more-expensive: var(--pn-brake-red-300);
-    --pn-color-stale-bg: #3a2f08;
-    --pn-color-stale-text: var(--pn-marking-yellow-500);
-    --pn-color-link: var(--pn-sign-blue-300);
-    --pn-color-best-text: var(--pn-motorway-green-300);
-    --pn-color-focus: var(--pn-sign-blue-300);
-    --pn-shadow-raised: 0 0 0 1px var(--pn-asphalt-700);
+  :root:not([data-theme='light']) {
+    @include dark;
   }
+}
+
+:root[data-theme='dark'] {
+  @include dark;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
 }
 
 @media (prefers-reduced-motion: reduce) {
