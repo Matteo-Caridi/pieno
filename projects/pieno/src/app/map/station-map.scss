@@ -1,0 +1,150 @@
+pn-station-map {
+  display: grid;
+  gap: var(--pn-space-2);
+}
+
+.pn-map {
+  position: relative;
+  height: var(--pn-map-height, 420px);
+  border-radius: var(--pn-radius-lg);
+  overflow: hidden;
+  border: 1px solid var(--pn-color-border);
+  background: var(--pn-color-surface-sunken);
+}
+
+// Beats the library's own `.maplibregl-map { position: relative }`.
+.pn-map .pn-map__canvas {
+  position: absolute;
+  inset: 0;
+}
+
+.pn-map__overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--pn-space-3);
+  padding: var(--pn-space-5);
+  text-align: center;
+  color: var(--pn-color-text-muted);
+  background: var(--pn-color-surface-sunken);
+}
+
+.pn-map__overlay--error {
+  color: var(--pn-color-text);
+}
+
+.pn-map__note {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--pn-space-1) var(--pn-space-3);
+  color: var(--pn-color-text-muted);
+  font-size: 0.8125rem;
+}
+
+.pn-map__off {
+  margin-left: auto;
+  padding: var(--pn-space-1) 0;
+  border: 0;
+  background: none;
+  color: var(--pn-color-link);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.pn-map-consent {
+  display: grid;
+  gap: var(--pn-space-3);
+  justify-items: start;
+  padding: var(--pn-space-5);
+  border: 1px dashed var(--pn-color-border);
+  border-radius: var(--pn-radius-lg);
+
+  h2 {
+    font: 700 1.25rem/1.2 var(--pn-font-display);
+  }
+
+  p {
+    color: var(--pn-color-text-muted);
+    font-size: 0.9375rem;
+  }
+}
+
+/* Price pins: a small totem with a pointer, like the signs along the road. */
+.pn-pin {
+  position: relative;
+  padding: 3px 7px 2px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--pn-color-price);
+  color: var(--pn-color-on-price);
+  font: 700 0.9375rem/1 var(--pn-font-display);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.3);
+  margin-bottom: 6px;
+
+  &::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: -5px;
+    translate: -50% 0;
+    border: 5px solid transparent;
+    border-bottom: 0;
+    border-top-color: var(--pn-pin-bg, var(--pn-color-price));
+  }
+}
+
+.pn-pin--dot {
+  width: 14px;
+  height: 14px;
+  padding: 0;
+  margin-bottom: 0;
+  border-radius: 50%;
+  border: 2px solid var(--pn-color-surface);
+
+  &::after {
+    display: none;
+  }
+}
+
+.pn-pin__last {
+  font-size: 0.62em;
+  vertical-align: 0.5em;
+}
+
+.pn-pin--best {
+  --pn-pin-bg: var(--pn-color-best);
+  background: var(--pn-color-best);
+  color: var(--pn-color-on-best);
+}
+
+.pn-pin--selected {
+  --pn-pin-bg: var(--pn-color-inverse-surface);
+  background: var(--pn-color-inverse-surface);
+  color: var(--pn-color-on-inverse);
+  font-size: 1.125rem;
+  outline: 2px solid var(--pn-color-surface);
+}
+
+.pn-origin {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--pn-color-link);
+  border: 3px solid var(--pn-color-surface);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--pn-color-link) 25%, transparent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pn-pin {
+    transition: font-size var(--pn-duration-fast) var(--pn-ease);
+  }
+}

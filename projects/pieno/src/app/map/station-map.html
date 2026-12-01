@@ -1,0 +1,29 @@
+@if (preferences.mapAllowed()) {
+  <div class="pn-map">
+    <div #canvas class="pn-map__canvas" role="region" aria-label="Mappa dei distributori. Gli stessi distributori sono elencati nella lista."></div>
+    @if (status() === 'loading') {
+      <p class="pn-map__overlay" role="status">Carico la mappa…</p>
+    }
+    @if (status() === 'error') {
+      <div class="pn-map__overlay pn-map__overlay--error" role="alert">
+        <p>La mappa non si è caricata. Controlla la connessione: la lista funziona lo stesso.</p>
+        <button pnButton variant="secondary" size="sm" type="button" (click)="retry()">Riprova</button>
+      </div>
+    }
+  </div>
+  <p class="pn-map__note">
+    @if (results().length > maxPins) {
+      Sulla mappa ci sono i {{ maxPins }} distributori più economici.
+    }
+    <button class="pn-map__off" type="button" (click)="preferences.mapAllowed.set(false)">Non usare la mappa</button>
+  </p>
+} @else {
+  <div class="pn-map-consent">
+    <h2>Vedi i distributori sulla mappa</h2>
+    <p>
+      La mappa viene da OpenFreeMap, che riceve il tuo indirizzo IP e i riquadri della zona che guardi.
+      Nessun cookie e nessun tracciamento. Se non la attivi, Pieno non contatta nessun altro servizio.
+    </p>
+    <button pnButton variant="secondary" type="button" (click)="preferences.mapAllowed.set(true)">Mostra la mappa</button>
+  </div>
+}
