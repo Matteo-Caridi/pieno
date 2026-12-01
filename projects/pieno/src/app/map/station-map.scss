@@ -5,6 +5,8 @@ pn-station-map {
 
 .pn-map {
   position: relative;
+  // Pins stack among themselves, never above controls laid over the map.
+  isolation: isolate;
   height: var(--pn-map-height, 420px);
   border-radius: var(--pn-radius-lg);
   overflow: hidden;

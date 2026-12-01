@@ -54,12 +54,12 @@
 
     <div class="choices">
       <pn-segmented-control fill legend="Carburante" [options]="fuels" [(value)]="fuel" />
-      @if (showServiceChoice() || location.state().status === 'located') {
-        <div class="choices-row" [class.choices-row--split]="showServiceChoice() && location.state().status === 'located'">
+      @if (showServiceChoice() || (location.state().status === 'located' && !area())) {
+        <div class="choices-row" [class.choices-row--split]="showServiceChoice() && location.state().status === 'located' && !area()">
           @if (showServiceChoice()) {
             <pn-segmented-control fill legend="Modalità di servizio" [options]="services" [(value)]="service" />
           }
-          @if (location.state().status === 'located') {
+          @if (location.state().status === 'located' && !area()) {
             <pn-segmented-control fill legend="Distanza massima" [options]="radii" [(value)]="radius" />
           }
         </div>
@@ -102,6 +102,9 @@
       <header class="results-head">
         <h2 id="results-title">{{ heading() }}</h2>
         <p class="muted">{{ summary() }}</p>
+        @if (area()) {
+          <button class="back" type="button" (click)="backToStart()">{{ $any(location.state()).label === 'Vicino a te' ? 'Torna vicino a te' : 'Torna a ' + $any(location.state()).label }}, entro {{ radiusKm() }} km</button>
+        }
       </header>
 
       @if (!showList()) {
@@ -172,13 +175,27 @@
         }
       }
     } @else {
-      <div class="state">
-        <h2 id="results-title">Nessun distributore entro {{ radiusKm() }} km</h2>
-        <p>Nessun impianto della zona ha comunicato questo carburante. Allarga la ricerca o scegli un altro carburante.</p>
-        @if (nextRadius(); as next) {
-          <button pnButton type="button" (click)="widen()">Cerca entro {{ next.label }}</button>
+      @if (area()) {
+        <div class="state">
+          <h2 id="results-title">Nessun distributore in questa zona della mappa</h2>
+          <p>Nessun impianto qui ha comunicato questo carburante. Allontana la mappa per vedere una zona più ampia.</p>
+          <button pnButton variant="secondary" type="button" (click)="backToStart()">Torna alla ricerca di partenza</button>
+        </div>
+        @if (!showList()) {
+          <div class="map-panel map-panel--alone">
+            <button class="view-switch view-switch--top" type="button" (click)="view.set('lista')">Lista</button>
+            <ng-container [ngTemplateOutlet]="mapTpl" />
+          </div>
         }
-      </div>
+      } @else {
+        <div class="state">
+          <h2 id="results-title">Nessun distributore entro {{ radiusKm() }} km</h2>
+          <p>Nessun impianto della zona ha comunicato questo carburante. Allarga la ricerca o scegli un altro carburante.</p>
+          @if (nextRadius(); as next) {
+            <button pnButton type="button" (click)="widen()">Cerca entro {{ next.label }}</button>
+          }
+        </div>
+      }
       <pn-colophon />
     }
   </section>
@@ -191,6 +208,8 @@
     [results]="results()"
     [showOrigin]="$any(location.state()).label === 'Vicino a te'"
     [(selected)]="selected"
+    [framing]="framing()"
+    (areaChange)="area.set($event)"
   />
 </ng-template>
 

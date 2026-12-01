@@ -213,6 +213,19 @@ h3 {
 .results-head {
   margin-bottom: var(--pn-space-3);
 
+  .back {
+    margin-top: var(--pn-space-1);
+    min-height: 36px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--pn-color-link);
+    font: 600 0.9375rem var(--pn-font-text);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+
   h2 { font-size: 1.5rem; }
 }
 
@@ -277,6 +290,10 @@ h3 {
 
 .map-panel {
   position: relative;
+}
+
+.map-panel--alone {
+  margin-top: var(--pn-space-3);
 }
 
 .muted {

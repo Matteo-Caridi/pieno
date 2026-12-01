@@ -21,21 +21,46 @@ export const STALE_AFTER_DAYS = 7;
  */
 const LOCAL_FLOOR = 0.85;
 
+export interface Area {
+  minLat: number;
+  maxLat: number;
+  minLon: number;
+  maxLon: number;
+}
+
+/** Stations within `radiusKm` of `center`, cheapest first. */
 export function findNearby(
   stations: readonly Station[],
   center: Coordinates,
   radiusKm: number,
   priceKey: PriceKey,
 ): NearbyStation[] {
-  const box = boundingBox(center, radiusKm);
+  return collect(stations, boundingBox(center, radiusKm), center, priceKey, radiusKm);
+}
+
+/**
+ * Stations inside the area shown on the map, cheapest first. Distances are
+ * still measured from `origin`, the place the search started from.
+ */
+export function findInArea(stations: readonly Station[], area: Area, origin: Coordinates, priceKey: PriceKey): NearbyStation[] {
+  return collect(stations, area, origin, priceKey, Infinity);
+}
+
+function collect(
+  stations: readonly Station[],
+  box: Area,
+  origin: Coordinates,
+  priceKey: PriceKey,
+  maxKm: number,
+): NearbyStation[] {
   let results: Omit<NearbyStation, 'deltaMilli'>[] = [];
 
   for (const station of stations) {
     if (station.lat < box.minLat || station.lat > box.maxLat || station.lon < box.minLon || station.lon > box.maxLon) continue;
     const point = station.prices[priceKey];
     if (!point) continue;
-    const distance = distanceKm(center, station);
-    if (distance > radiusKm) continue;
+    const distance = distanceKm(origin, station);
+    if (distance > maxKm) continue;
     const [priceMilli, ageDays] = point;
     results.push({ station, distanceKm: distance, priceMilli, ageDays, stale: ageDays > STALE_AFTER_DAYS });
   }

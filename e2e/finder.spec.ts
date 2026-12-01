@@ -156,3 +156,29 @@ test('only the list scrolls, the page stays still', async ({ page }) => {
   await scroller.evaluate((e) => (e.scrollTop = e.scrollHeight));
   await expect(page.locator('#results-title')).toBeInViewport();
 });
+
+test('moving the map shows the prices of the area on screen', async ({ page }) => {
+  await open(page);
+  await locate(page);
+  if (!isWide(page)) await page.getByText('Mappa', { exact: true }).click();
+  await page.getByRole('button', { name: 'Mostra la mappa' }).click();
+  await expect(page.locator('.pn-pin')).toHaveCount(6);
+
+  // Zooming out brings Moncalieri, 8 km away, into view.
+  await page.getByRole('button', { name: 'Zoom out' }).click();
+  await expect(page.locator('#results-title')).toHaveText('7 distributori nella zona della mappa');
+  await expect(page.locator('.pn-pin')).toHaveCount(7);
+
+  // Dragging far away leaves no station on screen.
+  const map = page.locator('.maplibregl-canvas');
+  const box = (await map.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 10, box.y + 10, { steps: 8 });
+  await page.mouse.move(box.x + 5, box.y + 5, { steps: 2 });
+  await page.mouse.up();
+  await expect(page.locator('#results-title')).toContainText('zona della mappa');
+
+  await page.getByRole('button', { name: /Torna (vicino a te|alla ricerca)/ }).click();
+  await expect(page.locator('#results-title')).toHaveText('6 distributori entro 5 km');
+});

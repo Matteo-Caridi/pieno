@@ -8,6 +8,7 @@ import {
   inject,
   input,
   model,
+  output,
   signal,
   untracked,
   viewChild,
@@ -15,7 +16,7 @@ import {
 import { Button, splitPrice, priceLabel } from '@pieno/design-system';
 import type { Map as MapLibreMap, Marker } from 'maplibre-gl';
 import { boundingBox } from '../data/geo';
-import { NearbyStation } from '../data/nearby';
+import { Area, NearbyStation } from '../data/nearby';
 import { Coordinates } from '../data/station';
 import { Preferences } from '../preferences/preferences';
 
@@ -66,6 +67,10 @@ export class StationMap {
   /** Shows a dot at the centre when it is the user's own position. */
   readonly showOrigin = input(false);
   readonly selected = model<number | null>(null);
+  /** Changing this number frames the search area again, e.g. after leaving a panned view. */
+  readonly framing = input(0);
+  /** The area on screen after the user pans or zooms (never after a programmatic move). */
+  readonly areaChange = output<Area>();
 
   protected readonly preferences = inject(Preferences);
   protected readonly status = signal<Status>('idle');
@@ -105,6 +110,7 @@ export class StationMap {
     effect(() => {
       const center = this.center();
       const radius = this.radiusKm();
+      this.framing();
       if (this.status() === 'ready') untracked(() => this.frame(center, radius));
     });
 
@@ -171,6 +177,16 @@ export class StationMap {
     map.addControl(new this.lib.NavigationControl({ showCompass: false }), 'top-right');
     this.map = map;
     map.once('load', () => this.status.set('ready'));
+    map.on('moveend', (event) => {
+      if (!event.originalEvent) return;
+      const bounds = map.getBounds();
+      this.areaChange.emit({
+        minLat: bounds.getSouth(),
+        maxLat: bounds.getNorth(),
+        minLon: bounds.getWest(),
+        maxLon: bounds.getEast(),
+      });
+    });
     map.on('error', () => {
       if (this.status() === 'loading') this.status.set('error');
     });

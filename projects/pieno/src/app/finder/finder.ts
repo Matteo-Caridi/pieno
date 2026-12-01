@@ -2,7 +2,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, untracked, linkedSignal, signal } from '@angular/core';
 import { Button, PriceTag, SegmentedControl, SegmentOption, priceLabel } from '@pieno/design-system';
 import { formatDistance } from '../data/geo';
-import { NearbyStation, cityCenter, findNearby } from '../data/nearby';
+import { Area, NearbyStation, cityCenter, findInArea, findNearby } from '../data/nearby';
 import { Fuel, PriceKey, Service } from '../data/station';
 import { StationsStore } from '../data/stations-store';
 import { Colophon } from '../colophon/colophon';
@@ -74,6 +74,18 @@ export class Finder {
       previous && results.some((r) => r.station.id === previous.value) ? previous.value : null,
   });
 
+  /**
+   * The part of the map the user has moved to. While set, the list follows the
+   * map instead of the circle around the starting point; a new place or radius
+   * goes back to the circle.
+   */
+  protected readonly area = linkedSignal<unknown, Area | null>({
+    source: () => [this.location.state(), this.radius()],
+    computation: () => null,
+  });
+  /** Bumped to frame the starting circle again on the map. */
+  protected readonly framing = signal(0);
+
   protected readonly cityQuery = signal('');
   protected readonly cityError = signal('');
 
@@ -82,7 +94,10 @@ export class Finder {
   protected readonly results = computed(() => {
     const state = this.location.state();
     if (state.status !== 'located' || !this.store.dataset.hasValue()) return [];
-    return findNearby(this.store.stations(), state.coords, this.radiusKm(), this.priceKey());
+    const area = this.area();
+    return area
+      ? findInArea(this.store.stations(), area, state.coords, this.priceKey())
+      : findNearby(this.store.stations(), state.coords, this.radiusKm(), this.priceKey());
   });
 
   protected readonly best = computed(() => this.results()[0] ?? null);
@@ -93,7 +108,8 @@ export class Finder {
 
   protected readonly heading = computed(() => {
     const n = this.results().length;
-    return `${n} ${n === 1 ? 'distributore' : 'distributori'} entro ${this.radiusKm()} km`;
+    const where = this.area() ? 'nella zona della mappa' : `entro ${this.radiusKm()} km`;
+    return `${n} ${n === 1 ? 'distributore' : 'distributori'} ${where}`;
   });
 
   protected readonly summary = computed(() => {
@@ -135,6 +151,11 @@ export class Finder {
     }
     this.cityError.set('');
     this.location.useCity(center, titleCase(query));
+  }
+
+  protected backToStart(): void {
+    this.area.set(null);
+    this.framing.update((n) => n + 1);
   }
 
   protected widen(): void {
