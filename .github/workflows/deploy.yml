@@ -21,14 +21,36 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
       - run: npm ci
       - run: npm run test:dataset
-      - run: npm run dataset
+      - name: Download today's prices
+        id: download
+        continue-on-error: true
+        run: |
+          mkdir -p csv
+          for file in anagrafica_impianti_attivi.csv prezzo_alle_8.csv; do
+            curl --fail --silent --show-error --location \
+              --retry 5 --retry-delay 20 --retry-all-errors \
+              --connect-timeout 60 --max-time 300 \
+              --output "csv/$file" "https://www.mimit.gov.it/images/exportCSV/$file"
+          done
+      - name: Build dataset
+        if: steps.download.outcome == 'success'
+        run: PIENO_CSV_DIR=csv npm run dataset
+      # The ministry server sometimes refuses connections from outside Italy.
+      # Keep the site online with the last published prices; the app shows their date.
+      - name: Reuse the last published dataset
+        if: steps.download.outcome != 'success'
+        run: |
+          mkdir -p projects/pieno/public/data
+          curl --fail --silent --show-error --location --retry 3 \
+            --output projects/pieno/public/data/stations.json \
+            https://matteo-caridi.github.io/pieno/data/stations.json
       - run: npm run build:pages
       - name: Serve deep links
         run: cp dist/pieno/browser/index.html dist/pieno/browser/404.html
