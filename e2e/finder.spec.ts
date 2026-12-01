@@ -109,6 +109,14 @@ test('the map loads only after consent and stays in sync with the list', async (
   await locate(page);
   if (!isWide(page)) await page.getByText('Mappa', { exact: true }).click();
   await expect(page.locator('.pn-pin').first()).toBeVisible();
+
+  // Turning the map off and on again draws a fresh map, not an empty box.
+  await page.getByRole('button', { name: 'Non usare la mappa' }).click();
+  await expect(page.locator('.pn-pin')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Mostra la mappa' }).click();
+  await expect(page.locator('.pn-pin')).toHaveCount(6);
+  await expect(page.locator('.pn-pin').first()).toBeVisible();
+  await expect(page.locator('.maplibregl-canvas')).toHaveCount(1);
 });
 
 test('no accessibility violations, light and dark', async ({ page }) => {

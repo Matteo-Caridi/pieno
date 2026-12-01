@@ -85,11 +85,20 @@ export class StationMap {
     destroyRef.onDestroy(() => {
       scheme.removeEventListener('change', onScheme);
       this.map?.remove();
+      this.map = null;
     });
 
+    // The canvas exists only while the map is allowed: build the map when it
+    // appears, tear it down when it goes, so turning the map back on starts fresh.
     effect(() => {
       const element = this.canvas()?.nativeElement;
-      if (element && untracked(this.status) === 'idle') void this.init(element);
+      untracked(() => {
+        if (!element) this.teardown();
+        else if (this.map?.getContainer() !== element) {
+          this.teardown();
+          void this.init(element);
+        }
+      });
     });
 
     // A new place or radius frames the whole search area.
@@ -120,11 +129,18 @@ export class StationMap {
   }
 
   protected retry(): void {
-    this.map?.remove();
-    this.map = null;
-    this.status.set('idle');
+    this.teardown();
     const element = this.canvas()?.nativeElement;
     if (element) void this.init(element);
+  }
+
+  private teardown(): void {
+    this.map?.remove();
+    this.map = null;
+    // Markers belonged to the removed map: drop them so the next one draws its own.
+    this.markers.clear();
+    this.origin = null;
+    this.status.set('idle');
   }
 
   private async init(element: HTMLElement): Promise<void> {
@@ -133,6 +149,11 @@ export class StationMap {
       this.lib = await loadLibrary();
     } catch {
       this.status.set('error');
+      return;
+    }
+    // The map may have been turned off while the library was loading.
+    if (!element.isConnected || this.canvas()?.nativeElement !== element) {
+      this.status.set('idle');
       return;
     }
     const box = boundingBox(this.center(), this.radiusKm());
