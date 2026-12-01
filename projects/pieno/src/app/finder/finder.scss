@@ -38,6 +38,8 @@ h3 {
 @media (min-height: 560px) {
   :host(.is-located) {
     height: 100%;
+    // Space between the end of the list and the bottom edge of the screen.
+    padding-bottom: max(env(safe-area-inset-bottom), var(--pn-space-5));
 
     .layout {
       height: 100%;
@@ -70,7 +72,6 @@ h3 {
       min-height: 0;
       overflow-y: auto;
       grid-template-rows: minmax(min-content, 1fr) auto;
-      padding-bottom: max(env(safe-area-inset-bottom), var(--pn-space-3));
       --pn-map-height: 100%;
     }
 
@@ -111,7 +112,6 @@ h3 {
       position: static;
       grid-template-rows: auto minmax(0, 1fr);
       min-height: 0;
-      padding-bottom: var(--pn-space-4);
     }
 
     .side > .map-panel {
@@ -240,7 +240,7 @@ h3 {
 .view-switch {
   position: fixed;
   left: 50%;
-  bottom: max(env(safe-area-inset-bottom), var(--pn-space-4));
+  bottom: calc(max(env(safe-area-inset-bottom), var(--pn-space-5)) + var(--pn-space-4));
   translate: -50% 0;
   z-index: 2;
   display: inline-flex;
