@@ -146,7 +146,8 @@
                   "maximumError": "16kB"
                 }
               ],
-              "outputHashing": "all"
+              "outputHashing": "all",
+              "serviceWorker": "projects/pieno/ngsw-config.json"
             },
             "development": {
               "optimization": false,

@@ -12,6 +12,8 @@ export default defineConfig({
     geolocation: { latitude: 45.0703, longitude: 7.6869 },
     permissions: ['geolocation'],
     trace: 'retain-on-failure',
+    // Requests are mocked per test; the service worker would answer from its cache instead.
+    serviceWorkers: 'block',
     // Lets the suite run where Playwright cannot download its own browser.
     launchOptions: process.env['PW_CHROMIUM'] ? { executablePath: process.env['PW_CHROMIUM'] } : {},
   },
