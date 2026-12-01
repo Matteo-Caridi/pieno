@@ -1,0 +1,51 @@
+fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pn-space-2);
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+
+label {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 var(--pn-space-4);
+  border: 1px solid var(--pn-color-border);
+  border-radius: var(--pn-radius-pill);
+  background: var(--pn-color-surface);
+  color: var(--pn-color-text);
+  font: 600 1rem var(--pn-font-display);
+  cursor: pointer;
+  transition: background-color var(--pn-duration-fast) var(--pn-ease), color var(--pn-duration-fast) var(--pn-ease);
+}
+
+label.is-selected {
+  background: var(--pn-color-inverse-surface);
+  border-color: var(--pn-color-inverse-surface);
+  color: var(--pn-color-on-inverse);
+}
+
+input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+label:has(input:focus-visible) {
+  outline: 2px solid var(--pn-color-focus);
+  outline-offset: 2px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

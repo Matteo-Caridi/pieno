@@ -1,7 +1,7 @@
 :host {
-  --_bg: var(--pn-color-primary);
-  --_bg-hover: var(--pn-color-primary-hover);
-  --_fg: var(--pn-color-on-primary);
+  --_bg: var(--pn-color-price);
+  --_bg-hover: var(--pn-color-price);
+  --_fg: var(--pn-color-on-price);
   --_border: transparent;
 
   display: inline-flex;
@@ -14,51 +14,51 @@
   border-radius: var(--pn-radius-md);
   background: var(--_bg);
   color: var(--_fg);
-  font: 600 var(--pn-font-size-sm) / 1 var(--pn-font-sans);
+  font: 600 0.9375rem / 1 var(--pn-font-text);
   text-decoration: none;
   cursor: pointer;
   user-select: none;
   transition:
-    background-color var(--pn-duration-fast) var(--pn-ease-standard),
-    transform var(--pn-duration-fast) var(--pn-ease-standard);
+    background-color var(--pn-duration-fast) var(--pn-ease),
+    transform var(--pn-duration-fast) var(--pn-ease);
 }
 
 :host(:hover) { background: var(--_bg-hover); }
 :host(:active) { transform: translateY(1px); }
 
 :host(:focus-visible) {
-  outline: 2px solid var(--pn-color-focus-ring);
+  outline: 2px solid var(--pn-color-focus);
   outline-offset: 2px;
 }
 
 :host(.pn-button--secondary) {
   --_bg: var(--pn-color-surface);
-  --_bg-hover: var(--pn-color-bg-subtle);
+  --_bg-hover: var(--pn-color-surface-sunken);
   --_fg: var(--pn-color-text);
   --_border: var(--pn-color-border);
 }
 
 :host(.pn-button--ghost) {
   --_bg: transparent;
-  --_bg-hover: var(--pn-color-primary-subtle);
-  --_fg: var(--pn-color-primary);
+  --_bg-hover: var(--pn-color-surface-sunken);
+  --_fg: var(--pn-color-link);
 }
 
 :host(.pn-button--danger) {
-  --_bg: var(--pn-color-danger);
-  --_bg-hover: var(--pn-color-danger-hover);
-  --_fg: var(--pn-color-on-primary);
+  --_bg: var(--pn-color-more-expensive);
+  --_bg-hover: var(--pn-color-more-expensive);
+  --_fg: var(--pn-color-on-price);
 }
 
 :host(.pn-button--sm) { min-height: 32px; padding: 0 var(--pn-space-3); }
-:host(.pn-button--lg) { min-height: 48px; padding: 0 var(--pn-space-6); font-size: var(--pn-font-size-md); }
+:host(.pn-button--lg) { min-height: 48px; padding: 0 var(--pn-space-6); font-size: 1.0625rem; }
 :host(.pn-button--block) { display: flex; width: 100%; }
 
 :host(:disabled),
 :host([aria-disabled='true']:not(.is-loading)) {
-  --_bg: var(--pn-color-disabled-bg);
-  --_bg-hover: var(--pn-color-disabled-bg);
-  --_fg: var(--pn-color-disabled-text);
+  --_bg: var(--pn-color-surface-sunken);
+  --_bg-hover: var(--pn-color-surface-sunken);
+  --_fg: var(--pn-color-text-muted);
   --_border: transparent;
   cursor: not-allowed;
   transform: none;

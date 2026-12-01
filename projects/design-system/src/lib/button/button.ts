@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, booleanAttribute, computed, input } from '@angular/core';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
 export type ButtonSize = 'sm' | 'md' | 'lg';
@@ -30,8 +30,8 @@ export class Button {
   readonly variant = input<ButtonVariant>('primary');
   readonly size = input<ButtonSize>('md');
   /** Keeps the button focusable but blocks repeated actions while work is in progress. */
-  readonly loading = input(false);
-  readonly block = input(false);
+  readonly loading = input(false, { transform: booleanAttribute });
+  readonly block = input(false, { transform: booleanAttribute });
 
   protected readonly hostClasses = computed(() =>
     [

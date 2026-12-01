@@ -1,84 +1,99 @@
 /*
- * Design tokens
- * Three layers: primitives -> semantic -> component.
- * Components only read semantic or component tokens, never primitives,
- * so a theme is just a different mapping of the semantic layer.
+ * Pieno design tokens.
+ * Primitives describe the material (road, signage, markings); semantic tokens
+ * describe intent. Components read semantic tokens only, so the dark theme is a
+ * remapping of the semantic layer driven by the operating system preference.
  */
 
 :root {
-  /* Primitives: colour */
-  --pn-blue-50: #eef3ff;
-  --pn-blue-100: #dbe5ff;
-  --pn-blue-500: #3b6cf6;
-  --pn-blue-600: #2f5bea;
-  --pn-blue-700: #2448c4;
-  --pn-red-600: #d0333b;
-  --pn-red-700: #ad2830;
-  --pn-green-600: #1f8a4c;
-  --pn-amber-600: #b26a00;
-  --pn-gray-0: #ffffff;
-  --pn-gray-50: #f6f7f9;
-  --pn-gray-100: #eceef2;
-  --pn-gray-200: #dde1e8;
-  --pn-gray-400: #9aa3b2;
-  --pn-gray-600: #4b5565;
-  --pn-gray-800: #1f2633;
-  --pn-gray-900: #0f141d;
+  color-scheme: light dark;
 
-  /* Primitives: scale */
+  /* Primitives */
+  --pn-asphalt-950: #0f1318;
+  --pn-asphalt-900: #161b22;
+  --pn-asphalt-800: #1f252e;
+  --pn-asphalt-700: #2b333e;
+  --pn-asphalt-500: #5d6672;
+  --pn-asphalt-300: #9aa3ad;
+  --pn-lane-100: #eef0ec;
+  --pn-lane-200: #e3e7e0;
+  --pn-lane-300: #d9ddd6;
+  --pn-white: #ffffff;
+  --pn-sign-blue-700: #1e4fa8;
+  --pn-sign-blue-300: #7fa6ff;
+  --pn-motorway-green-700: #0a7b4e;
+  --pn-motorway-green-300: #47c993;
+  --pn-marking-yellow-500: #f2b705;
+  --pn-marking-yellow-100: #fff4cc;
+  --pn-marking-yellow-900: #6b5200;
+  --pn-brake-red-700: #c4372b;
+  --pn-brake-red-300: #ff8a7d;
+
+  --pn-font-text: "Barlow", system-ui, sans-serif;
+  --pn-font-display: "Barlow Condensed", "Barlow", system-ui, sans-serif;
+
   --pn-space-1: 0.25rem;
   --pn-space-2: 0.5rem;
   --pn-space-3: 0.75rem;
   --pn-space-4: 1rem;
+  --pn-space-5: 1.25rem;
   --pn-space-6: 1.5rem;
-  --pn-radius-sm: 6px;
-  --pn-radius-md: 8px;
-  --pn-radius-lg: 12px;
-  --pn-font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --pn-font-size-sm: 0.875rem;
-  --pn-font-size-md: 1rem;
-  --pn-font-size-lg: 1.125rem;
-  --pn-duration-fast: 120ms;
-  --pn-duration-base: 200ms;
-  --pn-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --pn-space-8: 2rem;
 
-  /* Semantic: light theme (default) */
-  --pn-color-bg: var(--pn-gray-0);
-  --pn-color-bg-subtle: var(--pn-gray-50);
-  --pn-color-surface: var(--pn-gray-0);
-  --pn-color-border: var(--pn-gray-200);
-  --pn-color-text: var(--pn-gray-900);
-  --pn-color-text-muted: var(--pn-gray-600);
-  --pn-color-primary: var(--pn-blue-600);
-  --pn-color-primary-hover: var(--pn-blue-700);
-  --pn-color-primary-subtle: var(--pn-blue-50);
-  --pn-color-on-primary: var(--pn-gray-0);
-  --pn-color-danger: var(--pn-red-600);
-  --pn-color-danger-hover: var(--pn-red-700);
-  --pn-color-success: var(--pn-green-600);
-  --pn-color-warning: var(--pn-amber-600);
-  --pn-color-focus-ring: var(--pn-blue-500);
-  --pn-color-disabled-bg: var(--pn-gray-100);
-  --pn-color-disabled-text: var(--pn-gray-400);
+  --pn-radius-sm: 6px;
+  --pn-radius-md: 10px;
+  --pn-radius-lg: 14px;
+  --pn-radius-sheet: 22px;
+  --pn-radius-pill: 999px;
+
+  --pn-duration-fast: 120ms;
+  --pn-duration-base: 220ms;
+  --pn-ease: cubic-bezier(0.2, 0, 0, 1);
+
+  /* Semantic, light */
+  --pn-color-canvas: var(--pn-lane-100);
+  --pn-color-surface: var(--pn-white);
+  --pn-color-surface-sunken: var(--pn-lane-200);
+  --pn-color-border: var(--pn-lane-300);
+  --pn-color-text: var(--pn-asphalt-900);
+  --pn-color-text-muted: var(--pn-asphalt-500);
+  --pn-color-inverse-surface: var(--pn-asphalt-900);
+  --pn-color-on-inverse: var(--pn-white);
+  --pn-color-price: var(--pn-sign-blue-700);
+  --pn-color-on-price: var(--pn-white);
+  --pn-color-best: var(--pn-motorway-green-700);
+  --pn-color-on-best: var(--pn-white);
+  --pn-color-more-expensive: var(--pn-brake-red-700);
+  --pn-color-stale-bg: var(--pn-marking-yellow-100);
+  --pn-color-stale-text: var(--pn-marking-yellow-900);
+  --pn-color-link: var(--pn-sign-blue-700);
+  --pn-color-best-text: var(--pn-motorway-green-700);
+  --pn-color-focus: var(--pn-sign-blue-700);
+  --pn-shadow-raised: 0 1px 0 var(--pn-lane-300), 0 6px 18px rgb(22 27 34 / 8%);
 }
 
-/* Semantic: dark theme. Opt in with data-theme="dark" on any ancestor. */
-[data-theme="dark"] {
-  --pn-color-bg: var(--pn-gray-900);
-  --pn-color-bg-subtle: var(--pn-gray-800);
-  --pn-color-surface: var(--pn-gray-800);
-  --pn-color-border: #323b4c;
-  --pn-color-text: var(--pn-gray-50);
-  --pn-color-text-muted: var(--pn-gray-400);
-  --pn-color-primary: #7a9cff;
-  --pn-color-primary-hover: #a3bbff;
-  --pn-color-primary-subtle: #1c2a4d;
-  --pn-color-on-primary: var(--pn-gray-900);
-  --pn-color-danger: #ff7b82;
-  --pn-color-danger-hover: #ffa3a8;
-  --pn-color-focus-ring: #a3bbff;
-  --pn-color-disabled-bg: #2a3242;
-  --pn-color-disabled-text: #6b7486;
+@media (prefers-color-scheme: dark) {
+  :root {
+    --pn-color-canvas: var(--pn-asphalt-950);
+    --pn-color-surface: var(--pn-asphalt-900);
+    --pn-color-surface-sunken: var(--pn-asphalt-800);
+    --pn-color-border: var(--pn-asphalt-700);
+    --pn-color-text: var(--pn-lane-100);
+    --pn-color-text-muted: var(--pn-asphalt-300);
+    --pn-color-inverse-surface: var(--pn-lane-100);
+    --pn-color-on-inverse: var(--pn-asphalt-950);
+    --pn-color-price: var(--pn-sign-blue-700);
+    --pn-color-on-price: var(--pn-white);
+    --pn-color-best: var(--pn-motorway-green-700);
+    --pn-color-on-best: var(--pn-white);
+    --pn-color-more-expensive: var(--pn-brake-red-300);
+    --pn-color-stale-bg: #3a2f08;
+    --pn-color-stale-text: var(--pn-marking-yellow-500);
+    --pn-color-link: var(--pn-sign-blue-300);
+    --pn-color-best-text: var(--pn-motorway-green-300);
+    --pn-color-focus: var(--pn-sign-blue-300);
+    --pn-shadow-raised: 0 0 0 1px var(--pn-asphalt-700);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
