@@ -198,5 +198,15 @@
       0,
       1
     ]
+  },
+  "state": {
+    "$type": "number",
+    "$description": "Strength of the state layer mixed over a surface: the content colour at this share.",
+    "hover": {
+      "$value": 0.08
+    },
+    "pressed": {
+      "$value": 0.14
+    }
   }
 }

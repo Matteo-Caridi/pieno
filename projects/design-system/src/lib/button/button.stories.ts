@@ -55,6 +55,31 @@ export const Sizes: Story = {
   }),
 };
 
+export const States: Story = {
+  name: 'Stati',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Hover e pressione sono un velo del colore del contenuto sopra lo sfondo (8% e 14%, token `state.hover` e `state.pressed`), ' +
+          'quindi funzionano su ogni variante e in entrambi i temi. Alla pressione il pulsante si riduce del 2%. ' +
+          'L’hover compare solo sui dispositivi con puntatore, per non restare acceso dopo un tocco.',
+      },
+    },
+  },
+  render: () => ({
+    template: `
+      <div style="display:grid;grid-template-columns:repeat(4,max-content);gap:12px 16px;align-items:center">
+        @for (v of ['primary', 'secondary', 'ghost', 'danger']; track v) {
+          <button pnButton type="button" [variant]="v">Normale</button>
+          <button pnButton type="button" [variant]="v" style="--_state: var(--pn-state-hover)">Hover</button>
+          <button pnButton type="button" [variant]="v" style="--_state: var(--pn-state-pressed); scale: .98">Premuto</button>
+          <button pnButton type="button" [variant]="v" disabled>Disattivato</button>
+        }
+      </div>`,
+  }),
+};
+
 export const Loading: Story = { args: { loading: true, label: 'Cerco la tua posizione', size: 'lg', block: true } };
 
 export const AsLink: Story = {

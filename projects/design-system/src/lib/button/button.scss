@@ -1,8 +1,9 @@
 :host {
   --_bg: var(--pn-color-price);
-  --_bg-hover: var(--pn-color-price);
   --_fg: var(--pn-color-on-price);
   --_border: transparent;
+  // State layer: the content colour mixed over the background, as in Material.
+  --_state: 0;
 
   display: inline-flex;
   align-items: center;
@@ -12,7 +13,7 @@
   padding: 0 var(--pn-space-4);
   border: 1px solid var(--_border);
   border-radius: var(--pn-radius-md);
-  background: var(--_bg);
+  background: color-mix(in srgb, var(--_fg) calc(var(--_state) * 100%), var(--_bg));
   color: var(--_fg);
   font: 600 0.9375rem / 1 var(--pn-font-text);
   text-decoration: none;
@@ -20,11 +21,18 @@
   user-select: none;
   transition:
     background-color var(--pn-duration-fast) var(--pn-ease),
-    transform var(--pn-duration-fast) var(--pn-ease);
+    scale var(--pn-duration-fast) var(--pn-ease);
+  -webkit-tap-highlight-color: transparent;
 }
 
-:host(:hover) { background: var(--_bg-hover); }
-:host(:active) { transform: translateY(1px); }
+// Hover only where a pointer can hover, so taps do not leave a stuck state.
+@media (hover: hover) {
+  :host(:hover) { --_state: var(--pn-state-hover); }
+}
+:host(:active) {
+  --_state: var(--pn-state-pressed);
+  scale: 0.98;
+}
 
 :host(:focus-visible) {
   outline: 2px solid var(--pn-color-focus);
@@ -33,20 +41,17 @@
 
 :host(.pn-button--secondary) {
   --_bg: var(--pn-color-surface);
-  --_bg-hover: var(--pn-color-surface-sunken);
   --_fg: var(--pn-color-text);
   --_border: var(--pn-color-border);
 }
 
 :host(.pn-button--ghost) {
   --_bg: transparent;
-  --_bg-hover: var(--pn-color-surface-sunken);
   --_fg: var(--pn-color-link);
 }
 
 :host(.pn-button--danger) {
   --_bg: var(--pn-color-danger);
-  --_bg-hover: var(--pn-color-danger);
   --_fg: var(--pn-color-on-danger);
 }
 
@@ -57,11 +62,11 @@
 :host(:disabled),
 :host([aria-disabled='true']:not(.is-loading)) {
   --_bg: var(--pn-color-surface-sunken);
-  --_bg-hover: var(--pn-color-surface-sunken);
   --_fg: var(--pn-color-text-muted);
   --_border: transparent;
+  --_state: 0;
   cursor: not-allowed;
-  transform: none;
+  scale: none;
 }
 
 :host(.is-loading) { cursor: progress; }

@@ -15,11 +15,25 @@ label {
   padding: 0 var(--pn-space-4);
   border: 1px solid var(--pn-color-border);
   border-radius: var(--pn-radius-pill);
-  background: var(--pn-color-surface);
   color: var(--pn-color-text);
   font: 600 1rem var(--pn-font-display);
   cursor: pointer;
-  transition: background-color var(--pn-duration-fast) var(--pn-ease), color var(--pn-duration-fast) var(--pn-ease);
+  --_state: 0;
+  background: color-mix(in srgb, var(--pn-color-text) calc(var(--_state) * 100%), var(--pn-color-surface));
+  transition:
+    background-color var(--pn-duration-fast) var(--pn-ease),
+    color var(--pn-duration-fast) var(--pn-ease),
+    scale var(--pn-duration-fast) var(--pn-ease);
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (hover: hover) {
+  label:not(.is-selected):hover { --_state: var(--pn-state-hover); }
+}
+
+label:active {
+  --_state: var(--pn-state-pressed);
+  scale: 0.97;
 }
 
 label.is-selected {

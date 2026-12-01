@@ -268,6 +268,12 @@ h3 {
   font: 600 1rem var(--pn-font-display);
   box-shadow: 0 4px 14px rgb(0 0 0 / 25%);
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: scale var(--pn-duration-fast) var(--pn-ease);
+
+  &:active {
+    scale: 0.96;
+  }
 
   svg {
     width: 18px;
@@ -334,9 +340,15 @@ h3 {
   align-items: center;
   min-height: 44px;
   font-size: 0.9375rem;
+  text-decoration-thickness: 1px;
+  transition: text-decoration-thickness var(--pn-duration-fast) var(--pn-ease);
   font-weight: 600;
   color: var(--pn-color-link);
   text-underline-offset: 3px;
+
+  &:hover {
+    text-decoration-thickness: 2px;
+  }
 }
 
 
@@ -371,9 +383,17 @@ h3 {
   font: inherit;
   text-align: left;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--pn-duration-fast) var(--pn-ease);
 
-  &:hover {
-    background: var(--pn-color-surface);
+  @media (hover: hover) {
+    &:hover {
+      background: var(--pn-color-surface);
+    }
+  }
+
+  &:active {
+    background: color-mix(in srgb, var(--pn-color-text) calc(var(--pn-state-pressed) * 100%), var(--pn-color-surface));
   }
 }
 
@@ -419,6 +439,18 @@ h3 {
   background: var(--pn-color-surface);
 
   &[hidden] { display: none; }
+
+  // The details unfold from the row they belong to.
+  &:not([hidden]) {
+    animation: pn-unfold var(--pn-duration-base) var(--pn-ease);
+  }
+}
+
+@keyframes pn-unfold {
+  from {
+    opacity: 0;
+    translate: 0 -4px;
+  }
 }
 
 .delta {

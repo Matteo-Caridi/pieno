@@ -39,6 +39,8 @@
   --pn-duration-fast: 120ms;
   --pn-duration-base: 220ms;
   --pn-ease: cubic-bezier(0.2, 0, 0, 1);
+  --pn-state-hover: 0.08;
+  --pn-state-pressed: 0.14;
 }
 
 @mixin light {

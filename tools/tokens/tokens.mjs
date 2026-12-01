@@ -66,6 +66,8 @@ function css(token, layer, primitivesByPath) {
       return dimension(token.value);
     case 'fontFamily':
       return token.value.map((f) => (/\s/.test(f) || /^[A-Z]/.test(f) ? `"${f}"` : f)).join(', ');
+    case 'number':
+      return String(token.value);
     case 'cubicBezier':
       return `cubic-bezier(${token.value.join(', ')})`;
     case 'shadow':
