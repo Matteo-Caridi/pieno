@@ -1,0 +1,83 @@
+:host {
+  --_bg: var(--cui-color-primary);
+  --_bg-hover: var(--cui-color-primary-hover);
+  --_fg: var(--cui-color-on-primary);
+  --_border: transparent;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--cui-space-2);
+  min-height: 40px;
+  padding: 0 var(--cui-space-4);
+  border: 1px solid var(--_border);
+  border-radius: var(--cui-radius-md);
+  background: var(--_bg);
+  color: var(--_fg);
+  font: 600 var(--cui-font-size-sm) / 1 var(--cui-font-sans);
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    background-color var(--cui-duration-fast) var(--cui-ease-standard),
+    transform var(--cui-duration-fast) var(--cui-ease-standard);
+}
+
+:host(:hover) { background: var(--_bg-hover); }
+:host(:active) { transform: translateY(1px); }
+
+:host(:focus-visible) {
+  outline: 2px solid var(--cui-color-focus-ring);
+  outline-offset: 2px;
+}
+
+:host(.cui-button--secondary) {
+  --_bg: var(--cui-color-surface);
+  --_bg-hover: var(--cui-color-bg-subtle);
+  --_fg: var(--cui-color-text);
+  --_border: var(--cui-color-border);
+}
+
+:host(.cui-button--ghost) {
+  --_bg: transparent;
+  --_bg-hover: var(--cui-color-primary-subtle);
+  --_fg: var(--cui-color-primary);
+}
+
+:host(.cui-button--danger) {
+  --_bg: var(--cui-color-danger);
+  --_bg-hover: var(--cui-color-danger-hover);
+  --_fg: var(--cui-color-on-primary);
+}
+
+:host(.cui-button--sm) { min-height: 32px; padding: 0 var(--cui-space-3); }
+:host(.cui-button--lg) { min-height: 48px; padding: 0 var(--cui-space-6); font-size: var(--cui-font-size-md); }
+:host(.cui-button--block) { display: flex; width: 100%; }
+
+:host(:disabled),
+:host([aria-disabled='true']:not(.is-loading)) {
+  --_bg: var(--cui-color-disabled-bg);
+  --_bg-hover: var(--cui-color-disabled-bg);
+  --_fg: var(--cui-color-disabled-text);
+  --_border: transparent;
+  cursor: not-allowed;
+  transform: none;
+}
+
+:host(.is-loading) { cursor: progress; }
+:host(.is-loading) .cui-button__label { opacity: 0.7; }
+
+.cui-button__spinner {
+  width: 1em;
+  height: 1em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: cui-spin 700ms linear infinite;
+}
+
+@keyframes cui-spin { to { transform: rotate(360deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .cui-button__spinner { animation-duration: 2s; }
+}

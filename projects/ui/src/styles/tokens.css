@@ -1,0 +1,89 @@
+/*
+ * Design tokens
+ * Three layers: primitives -> semantic -> component.
+ * Components only read semantic or component tokens, never primitives,
+ * so a theme is just a different mapping of the semantic layer.
+ */
+
+:root {
+  /* Primitives: colour */
+  --cui-blue-50: #eef3ff;
+  --cui-blue-100: #dbe5ff;
+  --cui-blue-500: #3b6cf6;
+  --cui-blue-600: #2f5bea;
+  --cui-blue-700: #2448c4;
+  --cui-red-600: #d0333b;
+  --cui-red-700: #ad2830;
+  --cui-green-600: #1f8a4c;
+  --cui-amber-600: #b26a00;
+  --cui-gray-0: #ffffff;
+  --cui-gray-50: #f6f7f9;
+  --cui-gray-100: #eceef2;
+  --cui-gray-200: #dde1e8;
+  --cui-gray-400: #9aa3b2;
+  --cui-gray-600: #4b5565;
+  --cui-gray-800: #1f2633;
+  --cui-gray-900: #0f141d;
+
+  /* Primitives: scale */
+  --cui-space-1: 0.25rem;
+  --cui-space-2: 0.5rem;
+  --cui-space-3: 0.75rem;
+  --cui-space-4: 1rem;
+  --cui-space-6: 1.5rem;
+  --cui-radius-sm: 6px;
+  --cui-radius-md: 8px;
+  --cui-radius-lg: 12px;
+  --cui-font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --cui-font-size-sm: 0.875rem;
+  --cui-font-size-md: 1rem;
+  --cui-font-size-lg: 1.125rem;
+  --cui-duration-fast: 120ms;
+  --cui-duration-base: 200ms;
+  --cui-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+
+  /* Semantic: light theme (default) */
+  --cui-color-bg: var(--cui-gray-0);
+  --cui-color-bg-subtle: var(--cui-gray-50);
+  --cui-color-surface: var(--cui-gray-0);
+  --cui-color-border: var(--cui-gray-200);
+  --cui-color-text: var(--cui-gray-900);
+  --cui-color-text-muted: var(--cui-gray-600);
+  --cui-color-primary: var(--cui-blue-600);
+  --cui-color-primary-hover: var(--cui-blue-700);
+  --cui-color-primary-subtle: var(--cui-blue-50);
+  --cui-color-on-primary: var(--cui-gray-0);
+  --cui-color-danger: var(--cui-red-600);
+  --cui-color-danger-hover: var(--cui-red-700);
+  --cui-color-success: var(--cui-green-600);
+  --cui-color-warning: var(--cui-amber-600);
+  --cui-color-focus-ring: var(--cui-blue-500);
+  --cui-color-disabled-bg: var(--cui-gray-100);
+  --cui-color-disabled-text: var(--cui-gray-400);
+}
+
+/* Semantic: dark theme. Opt in with data-theme="dark" on any ancestor. */
+[data-theme="dark"] {
+  --cui-color-bg: var(--cui-gray-900);
+  --cui-color-bg-subtle: var(--cui-gray-800);
+  --cui-color-surface: var(--cui-gray-800);
+  --cui-color-border: #323b4c;
+  --cui-color-text: var(--cui-gray-50);
+  --cui-color-text-muted: var(--cui-gray-400);
+  --cui-color-primary: #7a9cff;
+  --cui-color-primary-hover: #a3bbff;
+  --cui-color-primary-subtle: #1c2a4d;
+  --cui-color-on-primary: var(--cui-gray-900);
+  --cui-color-danger: #ff7b82;
+  --cui-color-danger-hover: #ffa3a8;
+  --cui-color-focus-ring: #a3bbff;
+  --cui-color-disabled-bg: #2a3242;
+  --cui-color-disabled-text: #6b7486;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --cui-duration-fast: 0ms;
+    --cui-duration-base: 0ms;
+  }
+}
