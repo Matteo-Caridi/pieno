@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildDataset, normaliseFuel, parseCommunicationDate } from './parse.mjs';
+import { buildDataset, normaliseFuel, parseCommunicationDate, splitRow } from './parse.mjs';
 
 const stationsCsv = [
   'Estrazione del 2026-12-01',
@@ -55,6 +55,14 @@ test('understands the legacy semicolon separator', () => {
   const legacy = stationsCsv.replaceAll('|', ';');
   const legacyPrices = pricesCsv.replaceAll('|', ';');
   assert.equal(buildDataset(legacy, legacyPrices).stations.length, 2);
+});
+
+test('rebuilds station names that contain the separator', () => {
+  const row = '40820|STOIL SIMPLE | gestori.prezzibenzina.it|Pompe Bianche|Stradale|STOIL SIMPLE | gestori.prezzibenzina.it|VIA ROMA 1|ALESSANDRIA|AL|44.91|8.70';
+  const cells = splitRow(row, '|', 10);
+  assert.equal(cells.length, 10);
+  assert.equal(cells[4], 'STOIL SIMPLE | gestori.prezzibenzina.it');
+  assert.equal(cells[8], '44.91');
 });
 
 test('helpers', () => {

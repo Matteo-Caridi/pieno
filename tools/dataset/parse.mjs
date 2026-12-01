@@ -27,6 +27,21 @@ export function extractionDate(firstLine) {
   return match ? match[1] : null;
 }
 
+/**
+ * Some station names contain the separator itself, written with spaces around
+ * it ("STOIL SIMPLE | gestori.prezzibenzina.it"). When a row has too many
+ * cells, glue back the fragments split on " | ".
+ */
+export function splitRow(line, separator, expected) {
+  const cells = line.split(separator);
+  for (let i = cells.length - 1; i > 0 && cells.length > expected; i--) {
+    if (cells[i].startsWith(' ') && cells[i - 1].endsWith(' ')) {
+      cells.splice(i - 1, 2, `${cells[i - 1]}${separator}${cells[i]}`);
+    }
+  }
+  return cells;
+}
+
 function toRecords(text) {
   const lines = splitLines(text);
   const date = extractionDate(lines[0] ?? '');
@@ -35,8 +50,8 @@ function toRecords(text) {
   const header = lines[headerIndex].split(separator).map((h) => h.trim().toLowerCase());
   const records = [];
   for (const line of lines.slice(headerIndex + 1)) {
-    const cells = line.split(separator);
-    if (cells.length < header.length) continue;
+    const cells = splitRow(line, separator, header.length);
+    if (cells.length !== header.length) continue;
     const record = {};
     header.forEach((key, i) => (record[key] = cells[i].trim()));
     records.push(record);
