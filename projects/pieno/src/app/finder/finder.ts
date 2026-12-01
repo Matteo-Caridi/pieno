@@ -1,10 +1,14 @@
-import { ChangeDetectionStrategy, Component, computed, inject, linkedSignal, signal } from '@angular/core';
-import { Button, PriceTag, SegmentedControl, SegmentOption } from '@pieno/design-system';
+import { NgTemplateOutlet } from '@angular/common';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, untracked, linkedSignal, signal } from '@angular/core';
+import { Button, PriceTag, SegmentedControl, SegmentOption, priceLabel } from '@pieno/design-system';
 import { formatDistance } from '../data/geo';
-import { cityCenter, findNearby } from '../data/nearby';
+import { NearbyStation, cityCenter, findNearby } from '../data/nearby';
 import { Fuel, PriceKey, Service } from '../data/station';
 import { StationsStore } from '../data/stations-store';
+import { cleanAddress, daysBefore, formatDay, titleCase } from '../data/text';
 import { LocationService } from '../location/location';
+import { StationMap } from '../map/station-map';
+import { Preferences } from '../preferences/preferences';
 
 const FUELS: readonly SegmentOption<Fuel>[] = [
   { value: 'benzina', label: 'Benzina' },
@@ -18,30 +22,60 @@ const SERVICES: readonly SegmentOption<Service>[] = [
   { value: 'servito', label: 'Servito' },
 ];
 
+type Radius = '5' | '10' | '25';
+const RADII: readonly SegmentOption<Radius>[] = [
+  { value: '5', label: '5 km' },
+  { value: '10', label: '10 km' },
+  { value: '25', label: '25 km' },
+];
+
+type View = 'lista' | 'mappa';
+const VIEWS: readonly SegmentOption<View>[] = [
+  { value: 'lista', label: 'Lista' },
+  { value: 'mappa', label: 'Mappa' },
+];
+
 const PAGE = 30;
-const RADII = [5, 10, 25] as const;
+const WIDE = '(min-width: 900px)';
 
 @Component({
   selector: 'pn-finder',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Button, PriceTag, SegmentedControl],
+  imports: [Button, NgTemplateOutlet, PriceTag, SegmentedControl, StationMap],
   templateUrl: './finder.html',
   styleUrl: './finder.scss',
 })
 export class Finder {
   protected readonly store = inject(StationsStore);
   protected readonly location = inject(LocationService);
+  private readonly preferences = inject(Preferences);
 
   protected readonly fuels = FUELS;
   protected readonly services = SERVICES;
-  protected readonly fuel = signal<Fuel>('benzina');
+  protected readonly radii = RADII;
+  protected readonly views = VIEWS;
+
+  protected readonly fuel = this.preferences.fuel;
   /** LPG and methane are almost always sold attended, so the default follows the fuel. */
   protected readonly service = linkedSignal<Service>(() => (this.fuel() === 'gpl' || this.fuel() === 'metano' ? 'servito' : 'self'));
   protected readonly showServiceChoice = computed(() => this.fuel() === 'benzina' || this.fuel() === 'gasolio');
+  protected readonly unit = computed(() => (this.fuel() === 'metano' ? '€/kg' : '€/litro'));
 
-  protected readonly radiusKm = signal<number>(RADII[0]);
-  protected readonly nextRadius = computed(() => RADII.find((r) => r > this.radiusKm()) ?? null);
-  protected readonly visible = linkedSignal({ source: () => [this.fuel(), this.service(), this.radiusKm()], computation: () => PAGE });
+  protected readonly radius = signal<Radius>('5');
+  protected readonly radiusKm = computed(() => Number(this.radius()));
+  protected readonly nextRadius = computed(() => RADII.find((r) => Number(r.value) > this.radiusKm()) ?? null);
+
+  /** On narrow screens the list and the map take turns; on wide ones they sit side by side. */
+  protected readonly view = signal<View>('lista');
+  protected readonly wide = signal(matchMedia(WIDE).matches);
+  protected readonly showList = computed(() => this.wide() || this.view() === 'lista');
+
+  protected readonly visible = linkedSignal({ source: () => [this.fuel(), this.service(), this.radius()], computation: () => PAGE });
+  protected readonly selected = linkedSignal<readonly NearbyStation[], number | null>({
+    source: () => this.results(),
+    computation: (results, previous) =>
+      previous && results.some((r) => r.station.id === previous.value) ? previous.value : null,
+  });
 
   protected readonly cityQuery = signal('');
   protected readonly cityError = signal('');
@@ -51,20 +85,44 @@ export class Finder {
   protected readonly results = computed(() => {
     const state = this.location.state();
     if (state.status !== 'located' || !this.store.dataset.hasValue()) return [];
-    return findNearby(this.store.stations(), state.coords, this.radiusKm(), this.priceKey(), this.store.extractedOn());
+    return findNearby(this.store.stations(), state.coords, this.radiusKm(), this.priceKey());
   });
 
   protected readonly best = computed(() => this.results()[0] ?? null);
   protected readonly rest = computed(() => this.results().slice(1, this.visible()));
   protected readonly hasMore = computed(() => this.results().length > this.visible());
+  /** What the map card shows on small screens: the chosen station, or the cheapest. */
+  protected readonly focus = computed(() => this.results().find((r) => r.station.id === this.selected()) ?? this.best());
+
+  protected readonly heading = computed(() => {
+    const n = this.results().length;
+    return `${n} ${n === 1 ? 'distributore' : 'distributori'} entro ${this.radiusKm()} km`;
+  });
 
   protected readonly summary = computed(() => {
     const fuel = FUELS.find((f) => f.value === this.fuel())!.label;
-    const service = this.service() === 'self' ? 'self' : 'servito';
-    return `${fuel} ${service}, prezzi in vigore alle 8 del ${formatDay(this.store.extractedOn())}`;
+    return `${fuel} ${this.service()}, prezzi in vigore alle 8 del ${formatDay(this.store.extractedOn())}`;
   });
 
   protected readonly distance = formatDistance;
+
+  constructor() {
+    const query = matchMedia(WIDE);
+    const onChange = () => this.wide.set(query.matches);
+    query.addEventListener('change', onChange);
+    inject(DestroyRef).onDestroy(() => query.removeEventListener('change', onChange));
+
+    // A pin chosen on the map is revealed in the list next to it.
+    effect(() => {
+      const id = this.selected();
+      if (id === null || !this.wide()) return;
+      const index = this.results().findIndex((r) => r.station.id === id);
+      if (index >= untracked(this.visible)) this.visible.set(index + 1);
+      queueMicrotask(() =>
+        document.getElementById(`station-${id}`)?.scrollIntoView({ block: 'nearest', behavior: reducedMotion() ? 'auto' : 'smooth' }),
+      );
+    });
+  }
 
   protected searchCity(event: Event): void {
     event.preventDefault();
@@ -84,39 +142,48 @@ export class Finder {
 
   protected widen(): void {
     const next = this.nextRadius();
-    if (next) this.radiusKm.set(next);
+    if (next) this.radius.set(next.value);
   }
 
   protected showMore(): void {
     this.visible.update((n) => n + PAGE);
   }
 
+  protected toggle(id: number): void {
+    this.selected.update((current) => (current === id ? null : id));
+  }
+
   protected cents(deltaMilli: number): string {
     return `+${(deltaMilli / 10).toLocaleString('it-IT', { maximumFractionDigits: 1 })} cent`;
   }
 
-  protected day(iso: string): string {
-    return formatDay(iso, false);
+  protected rowLabel(item: NearbyStation): string {
+    const parts = [this.title(item), this.distance(item.distanceKm), priceLabel(item.priceMilli)];
+    if (item.deltaMilli > 0) parts.push(`${this.cents(item.deltaMilli)} rispetto al più economico`);
+    if (item.stale) parts.push(`prezzo del ${this.updatedOn(item)}`);
+    return parts.join(', ');
   }
 
-  protected brand(value: string): string {
-    return value === 'Pompe Bianche' ? 'Pompa bianca' : value;
+  protected title(item: NearbyStation): string {
+    const brand = item.station.brand === 'Pompe Bianche' ? 'Pompa bianca' : item.station.brand;
+    return `${brand}, ${cleanAddress(item.station.address)}, ${titleCase(item.station.city)}`;
   }
 
-  protected place(address: string, city: string): string {
-    return `${titleCase(address)}, ${titleCase(city)}`;
+  protected updatedOn(item: NearbyStation): string {
+    if (item.ageDays === 0) return formatDay(this.store.extractedOn());
+    return formatDay(daysBefore(this.store.extractedOn(), item.ageDays));
   }
 
-  protected directions(lat: number, lon: number): string {
-    return `https://www.openstreetmap.org/directions?to=${lat}%2C${lon}`;
+  /** Opens the navigator people already use: Apple Maps on Apple devices, Google Maps elsewhere. */
+  protected directions(item: NearbyStation): string {
+    const { lat, lon } = item.station;
+    const apple = /iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent) && 'ontouchend' in document;
+    return apple
+      ? `https://maps.apple.com/?daddr=${lat},${lon}&dirflg=d`
+      : `https://www.google.com/maps/dir/?api=1&destination=${lat},${lon}&travelmode=driving`;
   }
 }
 
-function formatDay(iso: string, withYear = true): string {
-  if (!iso) return '';
-  return new Date(`${iso}T12:00:00`).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', ...(withYear ? {} : {}) });
-}
-
-function titleCase(value: string): string {
-  return value.toLocaleLowerCase('it-IT').replace(/(^|[\s'-])(\p{L})/gu, (_, sep, ch) => sep + ch.toLocaleUpperCase('it-IT'));
+function reducedMotion(): boolean {
+  return matchMedia('(prefers-reduced-motion: reduce)').matches;
 }

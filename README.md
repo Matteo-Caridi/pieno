@@ -16,13 +16,17 @@ Trova il distributore più economico vicino a te, con i prezzi ufficiali che i g
 
 **Dati.** Il Ministero pubblica due CSV ogni mattina, l'anagrafica degli impianti e i prezzi in vigore alle 8. Il sito non permette richieste dal browser, quindi una GitHub Action li scarica due volte al giorno, li unisce e pubblica un unico JSON insieme all'app (`tools/dataset`). Il server del Ministero rifiuta spesso le connessioni dalle macchine cloud, perciò lo script interroga anche due archivi pubblici che copiano gli stessi file ogni giorno e tiene l'estrazione più recente; se nessuna fonte risponde, resta online l'ultimo dataset pubblicato con la sua data. Il parser legge le colonne dall'intestazione, riconosce sia il separatore attuale (`|`) sia quello usato fino a febbraio 2026 (`;`) e ricompone i nomi degli impianti che contengono il separatore stesso (circa un centinaio di righe al giorno). Se gli impianti letti sono meno di mille, la build si ferma invece di pubblicare un dataset parziale.
 
-**Prezzi in millesimi di euro.** I prezzi sono salvati come interi (1729 invece di 1,729): niente errori di arrotondamento nei confronti e nelle differenze.
+**Dati puliti prima di arrivare all'app.** Circa una riga su mille contiene un errore di battitura del gestore (benzina a 1,13 € quando la zona è a 1,90 €): senza filtro finirebbe in cima alla lista. La build scarta i prezzi fuori dal 70-150% della mediana nazionale e quelli non confermati da più di 30 giorni; l'app scarta anche quelli sotto l'85% della mediana della zona. Un prezzo fermo da più di una settimana resta visibile, con la sua data.
+
+**Un file piccolo.** Il JSON è impacchettato in array posizionali, con prezzi in millesimi di euro e coordinate in centomillesimi di grado, tutti interi: 2,5 MB invece di 6,9 (circa 750 kB compressi), niente errori di arrotondamento nei confronti.
 
 **Ricerca locale.** La posizione non lascia il dispositivo. Il filtro per distanza passa prima da un riquadro di latitudine e longitudine, che scarta quasi tutti i ~20.000 impianti senza calcoli trigonometrici, poi applica la formula dell'emisenoverso solo ai candidati.
 
 **Design system.** `@pieno/design-system` contiene token e componenti usati dall'app. I token sono su due livelli: primitivi (asfalto, segnaletica, verde autostrada, linea gialla) e semantici (prezzo, migliore, dato vecchio). Il tema scuro rimappa solo il livello semantico. Il prezzo è mostrato come sui cartelli dei distributori, con la terza cifra decimale in apice.
 
-**Privacy.** Nessun cookie, nessun tracciamento, nessun servizio esterno: anche i caratteri sono serviti dal sito. I dettagli sono nella [pagina privacy](https://matteo-caridi.github.io/pieno/privacy).
+**Mappa su richiesta.** La mappa (MapLibre, tile di OpenFreeMap) è spenta finché l'utente non la attiva: solo allora libreria, foglio di stile e worker vengono scaricati e il servizio di tile riceve una richiesta. Sulla mappa hanno il prezzo solo i dieci distributori più economici, gli altri sono punti; scegliere un punto apre lo stesso distributore nella lista, e viceversa.
+
+**Privacy.** Nessun cookie, nessun tracciamento, nessun servizio esterno finché non attivi la mappa: anche i caratteri sono serviti dal sito. Nel browser restano solo due preferenze, carburante e mappa. I dettagli sono nella [pagina privacy](https://matteo-caridi.github.io/pieno/privacy).
 
 **Accessibilità.** Controlli costruiti su elementi nativi (radio, button, form), focus sempre visibile, annunci dei risultati per i lettori di schermo, animazioni ridotte quando il sistema lo chiede.
 

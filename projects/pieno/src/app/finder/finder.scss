@@ -5,23 +5,58 @@
 
 .layout {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--pn-space-6);
+}
+
+.side {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--pn-space-4);
+  min-width: 0;
+}
+
+.results {
+  min-width: 0;
+}
+
+h1,
+h2,
+h3 {
+  overflow-wrap: anywhere;
 }
 
 @media (min-width: 900px) {
   .layout {
-    grid-template-columns: minmax(300px, 380px) 1fr;
+    grid-template-columns: minmax(320px, 400px) minmax(0, 1fr);
     align-items: start;
     gap: var(--pn-space-8);
   }
-  .controls {
+  .side {
     position: sticky;
     top: var(--pn-space-4);
+    max-height: calc(100svh - 2 * var(--pn-space-4));
+    overflow-y: auto;
+    // The map takes whatever height the controls leave free.
+    --pn-map-height: max(280px, calc(100svh - 420px));
   }
+}
+
+.choices {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--pn-space-3);
+}
+
+.map-panel {
+  display: grid;
+  gap: var(--pn-space-3);
+  --pn-map-height: min(60svh, 480px);
 }
 
 .controls {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--pn-space-4);
   padding: var(--pn-space-5);
   border-radius: var(--pn-radius-lg);
@@ -40,6 +75,7 @@
 }
 
 .dot {
+  flex-shrink: 0;
   width: 10px;
   height: 10px;
   border-radius: 50%;
@@ -63,6 +99,7 @@
 
 .city {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--pn-space-2);
 
   label { font-weight: 500; }
@@ -70,10 +107,11 @@
 
 .city-row {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--pn-space-2);
 
   input {
-    flex: 1;
+    flex: 1 1 8rem;
     min-width: 0;
     min-height: 44px;
     padding: 0 var(--pn-space-3);
@@ -93,9 +131,18 @@
 }
 
 .results-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--pn-space-3);
   margin-bottom: var(--pn-space-4);
 
   h2 { font-size: 1.625rem; }
+}
+
+.views {
+  min-width: 180px;
 }
 
 .muted {
@@ -132,8 +179,10 @@
 }
 
 .directions {
-  margin-top: var(--pn-space-1);
-  font-size: 0.875rem;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 0.9375rem;
   font-weight: 600;
   color: var(--pn-color-link);
   text-underline-offset: 3px;
@@ -153,32 +202,83 @@
 }
 
 .row {
+  border-bottom: 1px solid var(--pn-color-border);
+  scroll-margin: var(--pn-space-4);
+}
+
+.row-button {
   display: flex;
   align-items: center;
   gap: var(--pn-space-3);
-  padding: var(--pn-space-3) 0;
-  border-bottom: 1px solid var(--pn-color-border);
+  padding: var(--pn-space-3) var(--pn-space-2);
+  margin: 0 calc(-1 * var(--pn-space-2));
+  width: calc(100% + 2 * var(--pn-space-2));
+  border: 0;
+  border-radius: var(--pn-radius-md);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--pn-color-surface);
+  }
+}
+
+.row--open .row-button {
+  background: var(--pn-color-surface);
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
 }
 
 .row-info {
   flex: 1;
   min-width: 0;
+  display: grid;
+  gap: 2px;
 }
 
 .row-name {
   font-weight: 600;
   font-size: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.row-meta {
+  color: var(--pn-color-text-muted);
+  font-size: 0.9375rem;
 }
 
 .row-price {
+  display: grid;
+  justify-items: end;
   text-align: right;
   min-width: 84px;
+}
+
+.row-details {
+  display: grid;
+  gap: var(--pn-space-2);
+  justify-items: start;
+  padding: 0 var(--pn-space-2) var(--pn-space-3);
+  margin: 0 calc(-1 * var(--pn-space-2));
+  border-bottom-left-radius: var(--pn-radius-md);
+  border-bottom-right-radius: var(--pn-radius-md);
+  background: var(--pn-color-surface);
+
+  &[hidden] { display: none; }
 }
 
 .delta {
   color: var(--pn-color-more-expensive);
   font-size: 0.8125rem;
   font-weight: 600;
+}
+
+.delta--same {
+  color: var(--pn-color-text-muted);
+  font-weight: 500;
 }
 
 .stale {
@@ -191,6 +291,12 @@
   font-size: 0.75rem;
   font-weight: 600;
   vertical-align: 2px;
+}
+
+.stale--block {
+  display: block;
+  margin: var(--pn-space-1) 0 0;
+  font-size: 0.8125rem;
 }
 
 .state {

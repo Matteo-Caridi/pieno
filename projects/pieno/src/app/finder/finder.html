@@ -1,4 +1,5 @@
-<div class="layout">
+<div class="layout" [class.layout--located]="location.state().status === 'located'">
+  <div class="side">
   <section class="controls" aria-labelledby="controls-title">
     <h1 id="controls-title">Dove fai il pieno?</h1>
 
@@ -7,19 +8,19 @@
         <div class="place">
           <span class="dot" aria-hidden="true"></span>
           <p class="place-label">{{ $any(location.state()).label }}</p>
-          <button pnButton variant="ghost" size="sm" type="button" (click)="location.reset()">Cambia</button>
+          <button pnButton variant="ghost" size="sm" type="button" (click)="location.reset()" aria-label="Cambia zona di ricerca">Cambia</button>
         </div>
       }
       @default {
-        <p class="lead">Ti mostriamo i distributori più economici intorno a te, con i prezzi ufficiali di stamattina.</p>
+        <p class="lead">I distributori più economici intorno a te, con i prezzi comunicati ogni mattina al Ministero.</p>
         <button pnButton type="button" size="lg" block [loading]="location.state().status === 'locating'" (click)="location.locate()">
           {{ location.state().status === 'locating' ? 'Cerco la tua posizione' : 'Usa la mia posizione' }}
         </button>
         @if (location.state().status === 'denied') {
-          <p class="notice" role="status">Il permesso di posizione è disattivato. Puoi attivarlo nelle impostazioni del browser oppure cercare un comune qui sotto.</p>
+          <p class="notice" role="alert">Il permesso di posizione è disattivato. Puoi attivarlo nelle impostazioni del browser oppure cercare un comune qui sotto.</p>
         }
         @if (location.state().status === 'unavailable') {
-          <p class="notice" role="status">Non riusciamo a rilevare la posizione in questo momento. Cerca un comune qui sotto.</p>
+          <p class="notice" role="alert">Non riusciamo a rilevare la posizione in questo momento. Cerca un comune qui sotto.</p>
         }
         <form class="city" (submit)="searchCity($event)" novalidate>
           <label for="city">Oppure cerca un comune</label>
@@ -29,7 +30,9 @@
               type="search"
               list="cities"
               autocomplete="off"
+              autocapitalize="words"
               enterkeyhint="search"
+              placeholder="Es. Torino"
               [value]="cityQuery()"
               (input)="cityQuery.set($any($event.target).value)"
               [attr.aria-invalid]="cityError() ? true : null"
@@ -49,18 +52,35 @@
       }
     }
 
-    <pn-segmented-control legend="Carburante" [options]="fuels" [(value)]="fuel" />
-    @if (showServiceChoice()) {
-      <pn-segmented-control legend="Modalità di servizio" [options]="services" [(value)]="service" />
-    }
+    <div class="choices">
+      <pn-segmented-control fill legend="Carburante" [options]="fuels" [(value)]="fuel" />
+      @if (showServiceChoice()) {
+        <pn-segmented-control fill legend="Modalità di servizio" [options]="services" [(value)]="service" />
+      }
+      @if (location.state().status === 'located') {
+        <pn-segmented-control fill legend="Distanza massima" [options]="radii" [(value)]="radius" />
+      }
+    </div>
   </section>
 
-  <section class="results" aria-labelledby="results-title" aria-live="polite">
+  @if (wide() && location.state().status === 'located' && store.dataset.hasValue()) {
+    <section class="map-panel" aria-label="Mappa">
+      <ng-container [ngTemplateOutlet]="mapTpl" />
+    </section>
+  }
+  </div>
+
+  <section class="results" aria-labelledby="results-title">
+    <p class="visually-hidden" role="status">
+      @if (location.state().status === 'located' && store.dataset.hasValue()) {
+        {{ heading() }}
+      }
+    </p>
     @if (store.dataset.isLoading()) {
       <div class="skeleton" aria-hidden="true">
         <div></div><div></div><div></div>
       </div>
-      <p class="visually-hidden">Carichiamo i prezzi di oggi.</p>
+      <p class="visually-hidden" role="status">Carichiamo i prezzi di oggi.</p>
     } @else if (store.dataset.error()) {
       <div class="state">
         <h2 id="results-title">I prezzi non si sono caricati</h2>
@@ -70,57 +90,110 @@
     } @else if (location.state().status !== 'located') {
       <div class="state state--quiet">
         <h2 id="results-title">Scegli dove cercare</h2>
-        <p>Usa la tua posizione o cerca un comune per vedere i distributori nella zona.</p>
+        <p>Usa la tua posizione o cerca un comune per vedere i distributori della zona, dal più economico.</p>
       </div>
     } @else if (best(); as top) {
       <header class="results-head">
-        <h2 id="results-title">{{ results().length }} {{ results().length === 1 ? 'distributore' : 'distributori' }} entro {{ radiusKm() }} km</h2>
-        <p class="muted">{{ summary() }}</p>
+        <div>
+          <h2 id="results-title">{{ heading() }}</h2>
+          <p class="muted">{{ summary() }}</p>
+        </div>
+        @if (!wide()) {
+          <pn-segmented-control class="views" fill legend="Mostra come" [options]="views" [(value)]="view" />
+        }
       </header>
 
-      <article class="best" aria-labelledby="best-name">
-        <div class="best-info">
-          <h3 id="best-name">{{ brand(top.station.brand) }}, {{ place(top.station.address, top.station.city) }}</h3>
-          <p class="muted">{{ distance(top.distanceKm) }}{{ top.station.highway ? ', in autostrada' : '' }}</p>
-          <p class="best-flag">Il più economico in zona</p>
-          <a class="directions" [href]="directions(top.station.lat, top.station.lon)" target="_blank" rel="noopener noreferrer">Indicazioni stradali</a>
+      @if (!showList()) {
+        <div class="map-panel">
+          <ng-container [ngTemplateOutlet]="mapTpl" />
+          @if (focus(); as item) {
+            <ng-container [ngTemplateOutlet]="card" [ngTemplateOutletContext]="{ $implicit: item, best: item.deltaMilli === 0 && item === top }" />
+          }
         </div>
-        <pn-price-tag class="best-price" [milli]="top.priceMilli" tone="best" size="lg" [unit]="fuel() === 'metano' ? '€/kg' : '€/litro'" />
-      </article>
+      } @else {
+        <ng-container [ngTemplateOutlet]="card" [ngTemplateOutletContext]="{ $implicit: top, best: true }" />
 
-      <ol class="list">
-        @for (item of rest(); track item.station.id) {
-          <li class="row">
-            <div class="row-info">
-              <p class="row-name">
-                {{ brand(item.station.brand) }}, {{ place(item.station.address, item.station.city) }}
-                @if (item.stale) {
-                  <span class="stale">prezzo del {{ day(item.updatedOn) }}</span>
-                }
-              </p>
-              <p class="muted">{{ distance(item.distanceKm) }}</p>
-            </div>
-            <div class="row-price">
-              <pn-price-tag [milli]="item.priceMilli" size="md" />
-              @if (item.deltaMilli > 0) {
-                <p class="delta">{{ cents(item.deltaMilli) }}</p>
-              }
-            </div>
-          </li>
+        <ol class="list" aria-label="Altri distributori, dal più economico">
+          @for (item of rest(); track item.station.id) {
+            @let open = selected() === item.station.id;
+            <li class="row" [class.row--open]="open" [id]="'station-' + item.station.id">
+              <button
+                class="row-button"
+                type="button"
+                [attr.aria-expanded]="open"
+                [attr.aria-controls]="'details-' + item.station.id"
+                [attr.aria-label]="rowLabel(item)"
+                (click)="toggle(item.station.id)"
+              >
+                <span class="row-info" aria-hidden="true">
+                  <span class="row-name">{{ title(item) }}</span>
+                  <span class="row-meta">
+                    {{ distance(item.distanceKm) }}
+                    @if (item.stale) {
+                      <span class="stale">prezzo del {{ updatedOn(item) }}</span>
+                    }
+                  </span>
+                </span>
+                <span class="row-price" aria-hidden="true">
+                  <pn-price-tag [milli]="item.priceMilli" size="md" />
+                  <span class="delta" [class.delta--same]="item.deltaMilli === 0">
+                    {{ item.deltaMilli === 0 ? 'stesso prezzo' : cents(item.deltaMilli) }}
+                  </span>
+                </span>
+              </button>
+              <div class="row-details" [id]="'details-' + item.station.id" [hidden]="!open">
+                <p class="muted">
+                  Prezzo comunicato il {{ updatedOn(item) }}{{ item.station.highway ? ', area di servizio in autostrada' : '' }}.
+                </p>
+                <a class="directions" [href]="directions(item)" target="_blank" rel="noopener noreferrer">Indicazioni stradali</a>
+              </div>
+            </li>
+          }
+        </ol>
+
+        @if (hasMore()) {
+          <button pnButton variant="secondary" block type="button" (click)="showMore()">
+            Mostra altri {{ results().length - visible() < 30 ? results().length - visible() : 30 }} distributori
+          </button>
         }
-      </ol>
-
-      @if (hasMore()) {
-        <button pnButton variant="secondary" block type="button" (click)="showMore()">Mostra altri distributori</button>
       }
     } @else {
       <div class="state">
         <h2 id="results-title">Nessun distributore entro {{ radiusKm() }} km</h2>
-        <p>Qui nessun impianto ha comunicato questo carburante. Prova ad allargare la ricerca o a scegliere un altro carburante.</p>
+        <p>Nessun impianto della zona ha comunicato questo carburante. Allarga la ricerca o scegli un altro carburante.</p>
         @if (nextRadius(); as next) {
-          <button pnButton type="button" (click)="widen()">Cerca entro {{ next }} km</button>
+          <button pnButton type="button" (click)="widen()">Cerca entro {{ next.label }}</button>
         }
       </div>
     }
   </section>
 </div>
+
+<ng-template #mapTpl>
+  <pn-station-map
+    [center]="$any(location.state()).coords"
+    [radiusKm]="radiusKm()"
+    [results]="results()"
+    [showOrigin]="$any(location.state()).label === 'Vicino a te'"
+    [(selected)]="selected"
+  />
+</ng-template>
+
+<ng-template #card let-item let-best="best">
+  <article class="best" [id]="best ? 'station-' + item.station.id : null" [attr.aria-labelledby]="'card-' + item.station.id">
+    <div class="best-info">
+      <h3 [id]="'card-' + item.station.id">{{ title(item) }}</h3>
+      <p class="muted">{{ distance(item.distanceKm) }}{{ item.station.highway ? ', in autostrada' : '' }}</p>
+      @if (item.deltaMilli === 0) {
+        <p class="best-flag">Il più economico in zona</p>
+      } @else {
+        <p class="delta">{{ cents(item.deltaMilli) }} rispetto al più economico</p>
+      }
+      @if (item.stale) {
+        <p class="stale stale--block">Prezzo del {{ updatedOn(item) }}, non aggiornato da più di una settimana</p>
+      }
+      <a class="directions" [href]="directions(item)" target="_blank" rel="noopener noreferrer">Indicazioni stradali</a>
+    </div>
+    <pn-price-tag class="best-price" [milli]="item.priceMilli" [tone]="item.deltaMilli === 0 ? 'best' : 'sign'" size="lg" [unit]="unit()" />
+  </article>
+</ng-template>
