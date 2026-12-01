@@ -1,59 +1,40 @@
-# CaridiUi
+# Pieno
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.0.
+Trova il distributore più economico vicino a te, con i prezzi ufficiali che i gestori comunicano ogni giorno al Ministero delle Imprese e del Made in Italy.
 
-## Development server
+**[Apri l'app](https://matteo-caridi.github.io/pieno/)**
 
-To start a local development server, run:
+## Cosa fa
 
-```bash
-ng serve
-```
+- Mostra i distributori in un raggio di 5, 10 o 25 km, ordinati per prezzo, con la distanza e quanto spendi in più rispetto al più economico.
+- Carburante (benzina, gasolio, GPL, metano) e modalità self o servito.
+- Segnala i prezzi non aggiornati da più di due giorni, perché un prezzo vecchio non è un prezzo affidabile.
+- Funziona con la posizione del dispositivo oppure cercando un comune.
+- Segue il tema chiaro o scuro del sistema.
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+## Scelte progettuali
 
-## Code scaffolding
+**Dati.** Il Ministero pubblica due CSV ogni mattina, l'anagrafica degli impianti e i prezzi in vigore alle 8. Il sito non permette richieste dal browser, quindi una GitHub Action li scarica ogni giorno, li unisce e pubblica un unico JSON insieme all'app (`tools/dataset`). Il parser legge le colonne dall'intestazione e riconosce sia il separatore attuale (`|`) sia quello usato fino a febbraio 2026 (`;`). Se gli impianti letti sono meno di mille, la build si ferma invece di pubblicare un dataset parziale.
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+**Prezzi in millesimi di euro.** I prezzi sono salvati come interi (1729 invece di 1,729): niente errori di arrotondamento nei confronti e nelle differenze.
 
-```bash
-ng generate component component-name
-```
+**Ricerca locale.** La posizione non lascia il dispositivo. Il filtro per distanza passa prima da un riquadro di latitudine e longitudine, che scarta quasi tutti i ~20.000 impianti senza calcoli trigonometrici, poi applica la formula dell'emisenoverso solo ai candidati.
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+**Design system.** `@pieno/design-system` contiene token e componenti usati dall'app. I token sono su due livelli: primitivi (asfalto, segnaletica, verde autostrada, linea gialla) e semantici (prezzo, migliore, dato vecchio). Il tema scuro rimappa solo il livello semantico. Il prezzo è mostrato come sui cartelli dei distributori, con la terza cifra decimale in apice.
 
-```bash
-ng generate --help
-```
+**Privacy.** Nessun cookie, nessun tracciamento, nessun servizio esterno: anche i caratteri sono serviti dal sito. I dettagli sono nella [pagina privacy](https://matteo-caridi.github.io/pieno/privacy).
 
-## Building
+**Accessibilità.** Controlli costruiti su elementi nativi (radio, button, form), focus sempre visibile, annunci dei risultati per i lettori di schermo, animazioni ridotte quando il sistema lo chiede.
 
-To build the project run:
+## Sviluppo
 
 ```bash
-ng build
+npm ci
+PIENO_CSV_DIR=./csv npm run dataset   # oppure senza variabile per scaricare i dati del giorno
+npm start
+npm run test:dataset
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+## Dati
 
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+Fonte: Osservatorio prezzi carburanti, Ministero delle Imprese e del Made in Italy. Licenza [IODL 2.0](https://www.dati.gov.it/iodl/2.0/).
