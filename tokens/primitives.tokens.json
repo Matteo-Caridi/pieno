@@ -1,0 +1,202 @@
+{
+  "$description": "Pieno primitives: the materials of the road. Components never use these directly.",
+  "color": {
+    "$type": "color",
+    "asphalt": {
+      "950": {
+        "$value": "#0f1318"
+      },
+      "900": {
+        "$value": "#161b22"
+      },
+      "800": {
+        "$value": "#1f252e"
+      },
+      "700": {
+        "$value": "#2b333e"
+      },
+      "500": {
+        "$value": "#5d6672"
+      },
+      "300": {
+        "$value": "#9aa3ad"
+      }
+    },
+    "lane": {
+      "100": {
+        "$value": "#eef0ec"
+      },
+      "200": {
+        "$value": "#e3e7e0"
+      },
+      "300": {
+        "$value": "#d9ddd6"
+      }
+    },
+    "white": {
+      "$value": "#ffffff"
+    },
+    "sign-blue": {
+      "700": {
+        "$value": "#1e4fa8"
+      },
+      "600": {
+        "$value": "#2f63c9",
+        "$description": "Sign blue lifted for dark backgrounds, keeps 3:1 against asphalt"
+      },
+      "300": {
+        "$value": "#7fa6ff"
+      }
+    },
+    "motorway-green": {
+      "700": {
+        "$value": "#0a7b4e"
+      },
+      "300": {
+        "$value": "#47c993"
+      }
+    },
+    "marking-yellow": {
+      "950": {
+        "$value": "#3a2f08"
+      },
+      "900": {
+        "$value": "#6b5200"
+      },
+      "500": {
+        "$value": "#f2b705"
+      },
+      "100": {
+        "$value": "#fff4cc"
+      }
+    },
+    "brake-red": {
+      "700": {
+        "$value": "#c4372b"
+      },
+      "300": {
+        "$value": "#ff8a7d"
+      }
+    }
+  },
+  "font": {
+    "$type": "fontFamily",
+    "text": {
+      "$value": [
+        "Barlow",
+        "system-ui",
+        "sans-serif"
+      ]
+    },
+    "display": {
+      "$value": [
+        "Barlow Condensed",
+        "Barlow",
+        "system-ui",
+        "sans-serif"
+      ]
+    }
+  },
+  "space": {
+    "$type": "dimension",
+    "1": {
+      "$value": {
+        "value": 0.25,
+        "unit": "rem"
+      }
+    },
+    "2": {
+      "$value": {
+        "value": 0.5,
+        "unit": "rem"
+      }
+    },
+    "3": {
+      "$value": {
+        "value": 0.75,
+        "unit": "rem"
+      }
+    },
+    "4": {
+      "$value": {
+        "value": 1,
+        "unit": "rem"
+      }
+    },
+    "5": {
+      "$value": {
+        "value": 1.25,
+        "unit": "rem"
+      }
+    },
+    "6": {
+      "$value": {
+        "value": 1.5,
+        "unit": "rem"
+      }
+    },
+    "8": {
+      "$value": {
+        "value": 2,
+        "unit": "rem"
+      }
+    }
+  },
+  "radius": {
+    "$type": "dimension",
+    "sm": {
+      "$value": {
+        "value": 6,
+        "unit": "px"
+      }
+    },
+    "md": {
+      "$value": {
+        "value": 10,
+        "unit": "px"
+      }
+    },
+    "lg": {
+      "$value": {
+        "value": 14,
+        "unit": "px"
+      }
+    },
+    "sheet": {
+      "$value": {
+        "value": 22,
+        "unit": "px"
+      }
+    },
+    "pill": {
+      "$value": {
+        "value": 999,
+        "unit": "px"
+      }
+    }
+  },
+  "duration": {
+    "$type": "duration",
+    "fast": {
+      "$value": {
+        "value": 120,
+        "unit": "ms"
+      }
+    },
+    "base": {
+      "$value": {
+        "value": 220,
+        "unit": "ms"
+      }
+    }
+  },
+  "ease": {
+    "$type": "cubicBezier",
+    "$value": [
+      0.2,
+      0,
+      0,
+      1
+    ]
+  }
+}

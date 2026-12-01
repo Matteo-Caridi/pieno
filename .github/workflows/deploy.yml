@@ -30,6 +30,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run test:dataset
+      - run: npm run test:tokens
       # The ministry server often refuses cloud machines: the script also checks
       # public archives of the same files and keeps the most recent extraction.
       - name: Download today's prices

@@ -1,0 +1,112 @@
+{
+  "$description": "Semantic tokens (dark). Components read only these.",
+  "color": {
+    "$type": "color",
+    "canvas": {
+      "$value": "{color.asphalt.950}",
+      "$description": "Page background"
+    },
+    "surface": {
+      "$value": "{color.asphalt.900}",
+      "$description": "Cards and raised surfaces"
+    },
+    "surface-sunken": {
+      "$value": "{color.asphalt.800}",
+      "$description": "Placeholders and sunken areas"
+    },
+    "border": {
+      "$value": "{color.asphalt.700}",
+      "$description": "Borders and dividers"
+    },
+    "text": {
+      "$value": "{color.lane.100}",
+      "$description": "Body text"
+    },
+    "text-muted": {
+      "$value": "{color.asphalt.300}",
+      "$description": "Secondary text"
+    },
+    "inverse-surface": {
+      "$value": "{color.lane.100}",
+      "$description": "Selected chips, floating controls"
+    },
+    "on-inverse": {
+      "$value": "{color.asphalt.950}",
+      "$description": "Content on inverse surface"
+    },
+    "price": {
+      "$value": "{color.sign-blue.600}",
+      "$description": "Price sign background"
+    },
+    "on-price": {
+      "$value": "{color.white}",
+      "$description": "Text on price sign"
+    },
+    "best": {
+      "$value": "{color.motorway-green.700}",
+      "$description": "Cheapest price background"
+    },
+    "on-best": {
+      "$value": "{color.white}",
+      "$description": "Text on cheapest price"
+    },
+    "more-expensive": {
+      "$value": "{color.brake-red.300}",
+      "$description": "Price difference"
+    },
+    "stale-bg": {
+      "$value": "{color.marking-yellow.950}",
+      "$description": "Old price badge background"
+    },
+    "stale-text": {
+      "$value": "{color.marking-yellow.500}",
+      "$description": "Old price badge text"
+    },
+    "link": {
+      "$value": "{color.sign-blue.300}",
+      "$description": "Links and text buttons"
+    },
+    "best-text": {
+      "$value": "{color.motorway-green.300}",
+      "$description": "Cheapest label as text"
+    },
+    "focus": {
+      "$value": "{color.sign-blue.300}",
+      "$description": "Focus ring"
+    },
+    "danger": {
+      "$value": "{color.brake-red.700}",
+      "$description": "Destructive action background"
+    },
+    "on-danger": {
+      "$value": "{color.white}",
+      "$description": "Text on destructive action"
+    }
+  },
+  "shadow": {
+    "$type": "shadow",
+    "raised": {
+      "$value": [
+        {
+          "color": "{color.asphalt.700}",
+          "offsetX": {
+            "value": 0,
+            "unit": "px"
+          },
+          "offsetY": {
+            "value": 0,
+            "unit": "px"
+          },
+          "blur": {
+            "value": 0,
+            "unit": "px"
+          },
+          "spread": {
+            "value": 1,
+            "unit": "px"
+          }
+        }
+      ]
+    }
+  }
+}

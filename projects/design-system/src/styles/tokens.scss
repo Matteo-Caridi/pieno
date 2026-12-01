@@ -1,112 +1,31 @@
 /*
  * Pieno design tokens.
+ * The values live in /tokens as W3C Design Tokens files, the format design
+ * tools import; `npm run tokens` turns them into _tokens.generated.scss.
  * Primitives describe the material (road, signage, markings); semantic tokens
  * describe intent. Components read semantic tokens only, so the dark theme is a
- * remapping of the semantic layer driven by the operating system preference.
+ * remapping of the semantic layer.
  */
+@use 'tokens.generated' as tokens;
 
 :root {
   color-scheme: light dark;
-
-  /* Primitives */
-  --pn-asphalt-950: #0f1318;
-  --pn-asphalt-900: #161b22;
-  --pn-asphalt-800: #1f252e;
-  --pn-asphalt-700: #2b333e;
-  --pn-asphalt-500: #5d6672;
-  --pn-asphalt-300: #9aa3ad;
-  --pn-lane-100: #eef0ec;
-  --pn-lane-200: #e3e7e0;
-  --pn-lane-300: #d9ddd6;
-  --pn-white: #ffffff;
-  --pn-sign-blue-700: #1e4fa8;
-  --pn-sign-blue-300: #7fa6ff;
-  --pn-motorway-green-700: #0a7b4e;
-  --pn-motorway-green-300: #47c993;
-  --pn-marking-yellow-500: #f2b705;
-  --pn-marking-yellow-100: #fff4cc;
-  --pn-marking-yellow-900: #6b5200;
-  --pn-brake-red-700: #c4372b;
-  --pn-brake-red-300: #ff8a7d;
-
-  --pn-font-text: "Barlow", system-ui, sans-serif;
-  --pn-font-display: "Barlow Condensed", "Barlow", system-ui, sans-serif;
-
-  --pn-space-1: 0.25rem;
-  --pn-space-2: 0.5rem;
-  --pn-space-3: 0.75rem;
-  --pn-space-4: 1rem;
-  --pn-space-5: 1.25rem;
-  --pn-space-6: 1.5rem;
-  --pn-space-8: 2rem;
-
-  --pn-radius-sm: 6px;
-  --pn-radius-md: 10px;
-  --pn-radius-lg: 14px;
-  --pn-radius-sheet: 22px;
-  --pn-radius-pill: 999px;
-
-  --pn-duration-fast: 120ms;
-  --pn-duration-base: 220ms;
-  --pn-ease: cubic-bezier(0.2, 0, 0, 1);
-
-  /* Semantic, light */
-  --pn-color-canvas: var(--pn-lane-100);
-  --pn-color-surface: var(--pn-white);
-  --pn-color-surface-sunken: var(--pn-lane-200);
-  --pn-color-border: var(--pn-lane-300);
-  --pn-color-text: var(--pn-asphalt-900);
-  --pn-color-text-muted: var(--pn-asphalt-500);
-  --pn-color-inverse-surface: var(--pn-asphalt-900);
-  --pn-color-on-inverse: var(--pn-white);
-  --pn-color-price: var(--pn-sign-blue-700);
-  --pn-color-on-price: var(--pn-white);
-  --pn-color-best: var(--pn-motorway-green-700);
-  --pn-color-on-best: var(--pn-white);
-  --pn-color-more-expensive: var(--pn-brake-red-700);
-  --pn-color-stale-bg: var(--pn-marking-yellow-100);
-  --pn-color-stale-text: var(--pn-marking-yellow-900);
-  --pn-color-link: var(--pn-sign-blue-700);
-  --pn-color-best-text: var(--pn-motorway-green-700);
-  --pn-color-focus: var(--pn-sign-blue-700);
-  --pn-color-danger: var(--pn-brake-red-700);
-  --pn-color-on-danger: var(--pn-white);
-  --pn-shadow-raised: 0 1px 0 var(--pn-lane-300), 0 6px 18px rgb(22 27 34 / 8%);
+  @include tokens.primitives;
+  @include tokens.light;
 }
 
 // Dark theme: follows the system unless a page pins a theme with
 // data-theme="light" or data-theme="dark" on the root (Storybook, previews).
-@mixin dark {
-  color-scheme: dark;
-  --pn-color-canvas: var(--pn-asphalt-950);
-  --pn-color-surface: var(--pn-asphalt-900);
-  --pn-color-surface-sunken: var(--pn-asphalt-800);
-  --pn-color-border: var(--pn-asphalt-700);
-  --pn-color-text: var(--pn-lane-100);
-  --pn-color-text-muted: var(--pn-asphalt-300);
-  --pn-color-inverse-surface: var(--pn-lane-100);
-  --pn-color-on-inverse: var(--pn-asphalt-950);
-  --pn-color-price: var(--pn-sign-blue-700);
-  --pn-color-on-price: var(--pn-white);
-  --pn-color-best: var(--pn-motorway-green-700);
-  --pn-color-on-best: var(--pn-white);
-  --pn-color-more-expensive: var(--pn-brake-red-300);
-  --pn-color-stale-bg: #3a2f08;
-  --pn-color-stale-text: var(--pn-marking-yellow-500);
-  --pn-color-link: var(--pn-sign-blue-300);
-  --pn-color-best-text: var(--pn-motorway-green-300);
-  --pn-color-focus: var(--pn-sign-blue-300);
-  --pn-shadow-raised: 0 0 0 1px var(--pn-asphalt-700);
-}
-
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    @include dark;
+    color-scheme: dark;
+    @include tokens.dark;
   }
 }
 
 :root[data-theme='dark'] {
-  @include dark;
+  color-scheme: dark;
+  @include tokens.dark;
 }
 
 :root[data-theme='light'] {
