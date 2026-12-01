@@ -2,7 +2,7 @@
 
 Trova il distributore più economico vicino a te, con i prezzi ufficiali che i gestori comunicano ogni giorno al Ministero delle Imprese e del Made in Italy.
 
-**[Apri l'app](https://matteo-caridi.github.io/pieno/)**
+**[Apri l'app](https://matteo-caridi.github.io/pieno/)** · **[Design system su Storybook](https://matteo-caridi.github.io/pieno/storybook/)**
 
 ## Cosa fa
 
@@ -22,7 +22,7 @@ Trova il distributore più economico vicino a te, con i prezzi ufficiali che i g
 
 **Ricerca locale.** La posizione non lascia il dispositivo. Il filtro per distanza passa prima da un riquadro di latitudine e longitudine, che scarta quasi tutti i ~20.000 impianti senza calcoli trigonometrici, poi applica la formula dell'emisenoverso solo ai candidati.
 
-**Design system.** `@pieno/design-system` contiene token e componenti usati dall'app. I token sono su due livelli: primitivi (asfalto, segnaletica, verde autostrada, linea gialla) e semantici (prezzo, migliore, dato vecchio). Il tema scuro rimappa solo il livello semantico. Il prezzo è mostrato come sui cartelli dei distributori, con la terza cifra decimale in apice.
+**Design system.** `@pieno/design-system` contiene token e componenti usati dall'app, documentati in Storybook con il controllo di accessibilità attivo su ogni storia e un selettore per vedere ogni componente in tema chiaro e scuro. I token sono su due livelli: primitivi (asfalto, segnaletica, verde autostrada, linea gialla) e semantici (prezzo, migliore, dato vecchio). Il tema scuro rimappa solo il livello semantico e segue il sistema, a meno che la pagina non lo fissi con `data-theme`. Il prezzo è mostrato come sui cartelli dei distributori, con la terza cifra decimale in apice.
 
 **Mappa su richiesta.** La mappa (MapLibre, tile di OpenFreeMap) è spenta finché l'utente non la attiva: solo allora libreria, foglio di stile e worker vengono scaricati e il servizio di tile riceve una richiesta. Sulla mappa hanno il prezzo solo i dieci distributori più economici, gli altri sono punti; scegliere un punto apre lo stesso distributore nella lista, e viceversa.
 
@@ -37,8 +37,12 @@ npm ci
 node tools/dataset/fetch.mjs csv      # scarica i CSV del giorno dalla fonte più aggiornata
 PIENO_CSV_DIR=./csv npm run dataset
 npm start
-npm run test:dataset
+npm run test:dataset   # parser dei CSV
+npm run e2e            # Playwright su mobile e desktop, con controlli axe in tema chiaro e scuro
+npm run storybook      # componenti e token del design system
 ```
+
+I test end-to-end usano un piccolo dataset di prova e non contattano servizi esterni: le richieste alla mappa sono intercettate. A ogni deploy girano prima della pubblicazione.
 
 ## Dati
 

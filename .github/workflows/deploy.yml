@@ -47,9 +47,22 @@ jobs:
           curl --fail --silent --show-error --location --retry 3 \
             --output projects/pieno/public/data/stations.json \
             https://matteo-caridi.github.io/pieno/data/stations.json
+      - name: End-to-end tests
+        run: |
+          npx ng build pieno
+          npx playwright install --with-deps chromium
+          npm run e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-traces
+          path: test-results
       - run: npm run build:pages
-      - name: Serve deep links
-        run: cp dist/pieno/browser/index.html dist/pieno/browser/404.html
+      - run: npm run build-storybook
+      - name: Publish Storybook and serve deep links
+        run: |
+          cp -r dist/storybook dist/pieno/browser/storybook
+          cp dist/pieno/browser/index.html dist/pieno/browser/404.html
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist/pieno/browser
