@@ -1,0 +1,66 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Fondamenta/Introduzione" />
+
+# Design system di Pieno
+
+Pieno mostra i prezzi dei carburanti come li vede chi guida: cartelli blu, il verde delle autostrade, la linea gialla della carreggiata. Il design system raccoglie questi elementi in token e componenti che l'app usa senza eccezioni.
+
+## Principi
+
+- **Il prezzo prima di tutto.** In ogni schermata il numero da confrontare è l'elemento più grande. La terza cifra decimale resta in apice, come sui totem dei distributori.
+- **Una mano sola, in macchina.** Aree di tocco di almeno 44 px, azioni principali raggiungibili col pollice, niente gesti nascosti.
+- **Onesto sui dati.** Un prezzo vecchio mostra la sua data, un dato che manca si dice. Nessun numero inventato.
+- **Privato per impostazione.** Nulla parte dal dispositivo senza un gesto esplicito di chi usa l'app.
+
+## Token
+
+I valori stanno in `/tokens` nel formato W3C Design Tokens, lo stesso che i plugin come Tokens Studio importano in Figma come variabili:
+
+| File | Contenuto |
+| --- | --- |
+| `primitives.tokens.json` | Colori dei materiali (asfalto, segnaletica, verde autostrada, linea gialla), caratteri, spaziature, raggi, durate, intensità degli stati |
+| `semantic.light.tokens.json` | Intenzioni nel tema chiaro: `color.text`, `color.price`, `color.best`… |
+| `semantic.dark.tokens.json` | Le stesse intenzioni nel tema scuro, con gli stessi nomi |
+
+`npm run tokens` genera il foglio di stile della libreria. `npm run test:tokens` controlla, a ogni modifica e in CI, che:
+
+1. il foglio di stile corrisponda ai file dei token (nessuna modifica a mano che si perde);
+2. ogni riferimento punti a un primitivo esistente;
+3. tema chiaro e scuro definiscano gli stessi token;
+4. i componenti leggano solo token semantici;
+5. ogni coppia testo/sfondo rispetti il contrasto WCAG 2.2: 4,5:1 per il testo, 3:1 per bordi e indicatori.
+
+Una modifica parte dal file dei token, non dal codice: così file di design e libreria restano allineati.
+
+## Stati di interazione
+
+Ogni elemento interattivo ha gli stessi stati, costruiti allo stesso modo:
+
+| Stato | Come appare |
+| --- | --- |
+| Hover | Velo del colore del contenuto all'8% (`state.hover`), solo dove esiste un puntatore |
+| Premuto | Velo al 14% (`state.pressed`) e una riduzione del 2-4% |
+| Focus da tastiera | Anello di 2 px in `color.focus`, staccato di 2 px dall'elemento |
+| Disattivato | Superficie incassata e testo secondario; resta leggibile |
+| In corso | Indicatore rotante, `aria-busy`, l'azione non si ripete |
+
+Le animazioni durano 120 o 220 ms con la stessa curva (`ease`) e si azzerano quando il sistema chiede movimento ridotto.
+
+## Accessibilità
+
+- Elementi nativi prima di tutto: `button`, `a`, radio in `fieldset`. Tastiera e lettori di schermo funzionano senza codice in più.
+- Ogni storia passa il controllo axe (pannello Accessibility); l'app lo ripete nei test end-to-end in entrambi i temi.
+- Il prezzo è un'immagine con etichetta parlata: “1,859 euro al litro”.
+- Il testo si ingrandisce fino al 200% senza scorrimento orizzontale.
+
+## Come si verifica
+
+| Controllo | Comando |
+| --- | --- |
+| Token e contrasti | `npm run test:tokens` |
+| Test unitari dei componenti | `npm test` |
+| Regressione visiva di ogni storia, chiaro e scuro | `npm run test:visual` |
+| Percorsi dell'app su mobile e desktop, con axe | `npm run e2e` |
+
+Tutti girano in CI prima di ogni pubblicazione. Dopo una modifica visiva voluta, le nuove schermate di riferimento si approvano con il workflow *Update visual baselines*.

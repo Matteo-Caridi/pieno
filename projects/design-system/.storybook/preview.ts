@@ -30,7 +30,7 @@ const preview: Preview = {
     backgrounds: { disable: true },
     controls: { expanded: true },
     a11y: { test: 'error' },
-    options: { storySort: { order: ['Fondamenta', 'Componenti'] } },
+    options: { storySort: { order: ['Fondamenta', ['Introduzione', 'Token'], 'Componenti'] } },
   },
 };
 

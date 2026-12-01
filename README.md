@@ -7,10 +7,20 @@ Trova il distributore più economico vicino a te, con i prezzi ufficiali che i g
 ## Cosa fa
 
 - Mostra i distributori in un raggio di 5, 10 o 25 km, ordinati per prezzo, con la distanza e quanto spendi in più rispetto al più economico.
-- Carburante (benzina, gasolio, GPL, metano) e modalità self o servito.
-- Segnala i prezzi non aggiornati da più di due giorni, perché un prezzo vecchio non è un prezzo affidabile.
-- Funziona con la posizione del dispositivo oppure cercando un comune.
+- Carburante (benzina, gasolio, GPL, metano) e modalità self o servito; il carburante scelto resta per la volta dopo.
+- Mappa su richiesta: spostandola, la lista segue la zona inquadrata.
+- Ogni distributore si apre con la data del prezzo e le indicazioni stradali nel navigatore del telefono.
+- Segnala i prezzi fermi da più di una settimana e scarta quelli palesemente sbagliati.
+- Si installa sul telefono come un'app e funziona anche senza rete, con gli ultimi prezzi scaricati.
 - Segue il tema chiaro o scuro del sistema.
+
+## Flusso principale
+
+1. **Dove?** Un solo pulsante grande, “Usa la mia posizione”, con la ricerca per comune come alternativa sempre visibile. Se il permesso è negato, il messaggio spiega cosa fare e la ricerca per comune resta lì.
+2. **Quanto costa?** Il più economico in una card in evidenza, poi l'elenco. Filtri e titolo restano fermi, scorre solo la lista: il confronto non si perde mai di vista.
+3. **Come ci arrivo?** Un tocco sulla riga, poi “Indicazioni stradali” apre Mappe di Apple o Google Maps.
+
+Ogni stato ha la sua schermata: caricamento, errore con “Riprova”, nessun risultato con la proposta di allargare il raggio, posizione negata o non disponibile, offline.
 
 ## Scelte progettuali
 
@@ -30,6 +40,22 @@ Trova il distributore più economico vicino a te, con i prezzi ufficiali che i g
 
 **Accessibilità.** Controlli costruiti su elementi nativi (radio, button, form), focus sempre visibile, annunci dei risultati per i lettori di schermo, animazioni ridotte quando il sistema lo chiede.
 
+**Design e codice allineati.** I token sono file W3C Design Tokens in `/tokens`, importabili in Figma come variabili; il foglio di stile della libreria è generato da lì e un test blocca la build se i due divergono o se una coppia di colori scende sotto il contrasto WCAG. Le linee guida (principi, stati, accessibilità) sono nella pagina *Introduzione* di Storybook.
+
+**App installabile.** Manifest con icone normali e adattive, schermo intero senza barra del browser, aree sicure di iPhone e Android rispettate, aree di tocco di almeno 44 px come chiedono le linee guida di Apple e Material. Un service worker conserva app e ultimi prezzi per l'uso offline.
+
+## Qualità
+
+| Controllo | Cosa verifica |
+| --- | --- |
+| `npm run test:dataset` | Lettura dei CSV, errori di battitura, prezzi vecchi |
+| `npm run test:tokens` | Sincronia token/stile, riferimenti, contrasti WCAG in chiaro e scuro |
+| `npm test` | Componenti del design system e logica di ricerca (Vitest) |
+| `npm run e2e` | Percorsi completi su mobile e desktop, con axe in tema chiaro e scuro (Playwright) |
+| `npm run test:visual` | Regressione visiva di ogni storia di Storybook, in chiaro e scuro |
+
+Tutti girano in GitHub Actions prima di ogni pubblicazione.
+
 ## Sviluppo
 
 ```bash
@@ -37,8 +63,7 @@ npm ci
 node tools/dataset/fetch.mjs csv      # scarica i CSV del giorno dalla fonte più aggiornata
 PIENO_CSV_DIR=./csv npm run dataset
 npm start
-npm run test:dataset   # parser dei CSV
-npm run e2e            # Playwright su mobile e desktop, con controlli axe in tema chiaro e scuro
+npm run tokens         # rigenera lo stile dai file dei token
 npm run storybook      # componenti e token del design system
 ```
 
