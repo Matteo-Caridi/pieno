@@ -81,6 +81,8 @@ export class StationMap {
   private lib: MapLibre | null = null;
   private markers = new Map<number, Marker>();
   private origin: Marker | null = null;
+  /** True while the app stops a drag that is still gliding: that stop is not the user's choice. */
+  private stopping = false;
 
   constructor() {
     const destroyRef = inject(DestroyRef);
@@ -178,7 +180,7 @@ export class StationMap {
     this.map = map;
     map.once('load', () => this.status.set('ready'));
     map.on('moveend', (event) => {
-      if (!event.originalEvent) return;
+      if (!event.originalEvent || this.stopping) return;
       const bounds = map.getBounds();
       this.areaChange.emit({
         minLat: bounds.getSouth(),
@@ -194,6 +196,9 @@ export class StationMap {
 
   private frame(center: Coordinates, radiusKm: number): void {
     const box = boundingBox(center, radiusKm);
+    this.stopping = true;
+    this.map?.stop();
+    this.stopping = false;
     this.map?.fitBounds([box.minLon, box.minLat, box.maxLon, box.maxLat], {
       padding: 24,
       duration: reducedMotion() ? 0 : 500,

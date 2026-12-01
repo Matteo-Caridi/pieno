@@ -177,6 +177,7 @@ test('moving the map shows the prices of the area on screen', async ({ page }) =
   await page.mouse.move(box.x + 10, box.y + 10, { steps: 8 });
   await page.mouse.move(box.x + 5, box.y + 5, { steps: 2 });
   await page.mouse.up();
+  await expect(page.locator('#results-title')).not.toHaveText('7 distributori nella zona della mappa');
   await expect(page.locator('#results-title')).toContainText('zona della mappa');
 
   await page.getByRole('button', { name: /Torna (vicino a te|alla ricerca)/ }).click();
