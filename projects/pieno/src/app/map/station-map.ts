@@ -18,6 +18,7 @@ import type { Map as MapLibreMap, Marker } from 'maplibre-gl';
 import { boundingBox } from '../data/geo';
 import { Area, NearbyStation } from '../data/nearby';
 import { Coordinates } from '../data/station';
+import { Theme } from '../preferences/theme';
 import { Preferences } from '../preferences/preferences';
 
 const STYLES = {
@@ -49,8 +50,6 @@ function loadLibrary(): Promise<MapLibre> {
   return library;
 }
 
-const darkScheme = () => window.matchMedia('(prefers-color-scheme: dark)');
-
 @Component({
   selector: 'pn-station-map',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -73,6 +72,7 @@ export class StationMap {
   readonly areaChange = output<Area>();
 
   protected readonly preferences = inject(Preferences);
+  private readonly theme = inject(Theme);
   protected readonly status = signal<Status>('idle');
   protected readonly maxPins = MAX_PINS;
 
@@ -86,11 +86,12 @@ export class StationMap {
 
   constructor() {
     const destroyRef = inject(DestroyRef);
-    const scheme = darkScheme();
-    const onScheme = () => this.map?.setStyle(scheme.matches ? STYLES.dark : STYLES.light);
-    scheme.addEventListener('change', onScheme);
+    // Restyle the map when the theme changes, from the system or from the button.
+    effect(() => {
+      const dark = this.theme.dark();
+      this.map?.setStyle(dark ? STYLES.dark : STYLES.light);
+    });
     destroyRef.onDestroy(() => {
-      scheme.removeEventListener('change', onScheme);
       this.map?.remove();
       this.map = null;
     });
@@ -131,7 +132,8 @@ export class StationMap {
         const item = this.results().find((r) => r.station.id === id);
         if (!item || !this.map) return;
         const point: [number, number] = [item.station.lon, item.station.lat];
-        if (!this.map.getBounds().contains(point)) this.map.easeTo({ center: point, duration: reducedMotion() ? 0 : 400 });
+        if (!this.map.getBounds().contains(point))
+          this.map.easeTo({ center: point, duration: reducedMotion() ? 0 : 400 });
       });
     });
   }
@@ -167,7 +169,7 @@ export class StationMap {
     const box = boundingBox(this.center(), this.radiusKm());
     const map = new this.lib.Map({
       container: element,
-      style: darkScheme().matches ? STYLES.dark : STYLES.light,
+      style: this.theme.dark() ? STYLES.dark : STYLES.light,
       bounds: [box.minLon, box.minLat, box.maxLon, box.maxLat],
       fitBoundsOptions: { padding: 24 },
       attributionControl: { compact: true },
@@ -205,7 +207,11 @@ export class StationMap {
     });
   }
 
-  private drawPins(results: readonly NearbyStation[], selected: number | null, showOrigin: boolean): void {
+  private drawPins(
+    results: readonly NearbyStation[],
+    selected: number | null,
+    showOrigin: boolean,
+  ): void {
     const map = this.map;
     const lib = this.lib;
     if (!map || !lib) return;
@@ -235,7 +241,9 @@ export class StationMap {
           event.stopPropagation();
           this.selected.set(id);
         });
-        marker = new lib.Marker({ element, anchor: 'bottom' }).setLngLat([item.station.lon, item.station.lat]).addTo(map);
+        marker = new lib.Marker({ element, anchor: 'bottom' })
+          .setLngLat([item.station.lon, item.station.lat])
+          .addTo(map);
         this.markers.set(id, marker);
       }
       const element = marker.getElement();
@@ -249,7 +257,9 @@ export class StationMap {
       element.classList.toggle('pn-pin--best', item.deltaMilli === 0);
       element.classList.toggle('pn-pin--selected', id === selected);
       // Cheaper pins sit on top; the selected one above everything.
-      element.style.zIndex = String(id === selected ? 1000 : (labelled ? MAX_PINS : 0) + MAX_PINS - index);
+      element.style.zIndex = String(
+        id === selected ? 1000 : (labelled ? MAX_PINS : 0) + MAX_PINS - index,
+      );
     });
 
     if (showOrigin) {
