@@ -3,6 +3,9 @@ import { httpResource } from '@angular/common/http';
 import { PackedDataset, unpackDataset } from './station';
 import { titleCase } from './text';
 
+/** One collator for the whole list: `localeCompare` would build a new one per comparison. */
+const collator = new Intl.Collator('it');
+
 @Injectable({ providedIn: 'root' })
 export class StationsStore {
   readonly dataset = httpResource(() => 'data/stations.json', {
@@ -15,6 +18,6 @@ export class StationsStore {
   /** Unique municipality names, title-cased, for the place search. */
   readonly cities = computed(() => {
     const names = new Set(this.stations().map((s) => s.city));
-    return [...names].map(titleCase).sort((a, b) => a.localeCompare(b, 'it'));
+    return [...names].map(titleCase).sort(collator.compare);
   });
 }
